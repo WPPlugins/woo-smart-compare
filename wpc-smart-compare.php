@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 6.0.0
+Version: 6.0.1
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -18,7 +18,7 @@ use Automattic\WooCommerce\Utilities\FeaturesUtil;
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '6.0.0' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '6.0.1' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -756,6 +756,10 @@ if ( ! function_exists( 'woosc_init' ) ) {
 																	$title = esc_html__( 'Custom field', 'woo-smart-compare' );
 
 																	break;
+																case 'shortcode':
+																	$title = esc_html__( 'Shortcode', 'woo-smart-compare' );
+
+																	break;
 															}
 
 															echo '<div class="woosc-field woosc-field-' . $key . ' woosc-field-type-' . $field['type'] . '">';
@@ -797,6 +801,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 															}
 															?>
 															<optgroup label="<?php esc_attr_e( 'Custom', 'woo-smart-compare' ); ?>">
+																<option value="shortcode" data-type="shortcode"><?php esc_html_e( 'Shortcode', 'woo-smart-compare' ); ?></option>
 																<option value="custom_attribute" data-type="custom_attribute" disabled><?php esc_html_e( 'Custom attribute', 'woo-smart-compare' ); ?></option>
 																<option value="custom_field" data-type="custom_field" disabled><?php esc_html_e( 'Custom field', 'woo-smart-compare' ); ?></option>
 															</optgroup>
@@ -1103,6 +1108,10 @@ if ( ! function_exists( 'woosc_init' ) ) {
 																	$title = esc_html__( 'Custom field', 'woo-smart-compare' );
 
 																	break;
+																case 'shortcode':
+																	$title = esc_html__( 'Shortcode', 'woo-smart-compare' );
+
+																	break;
 															}
 
 															echo '<div class="woosc-field woosc-field-' . $key . ' woosc-field-type-' . $field['type'] . '">';
@@ -1144,6 +1153,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 															}
 															?>
 															<optgroup label="<?php esc_attr_e( 'Custom', 'woo-smart-compare' ); ?>">
+																<option value="shortcode" data-type="shortcode"><?php esc_html_e( 'Shortcode', 'woo-smart-compare' ); ?></option>
 																<option value="custom_attribute" data-type="custom_attribute" disabled><?php esc_html_e( 'Custom attribute', 'woo-smart-compare' ); ?></option>
 																<option value="custom_field" data-type="custom_field" disabled><?php esc_html_e( 'Custom field', 'woo-smart-compare' ); ?></option>
 															</optgroup>
@@ -1715,33 +1725,38 @@ if ( ! function_exists( 'woosc_init' ) ) {
 						$remove = self::get_setting( 'remove', 'yes' ) === 'yes';
 						$fields = self::get_fields( $context );
 
+						global $post;
+
 						foreach ( $products as $product_id ) {
-							$product_obj    = wc_get_product( $product_id );
+							$post = get_post( $product_id );
+							setup_postdata( $post );
+
+							$product        = wc_get_product( $product_id );
 							$parent_product = false;
 
-							if ( ! $product_obj || $product_obj->get_status() !== 'publish' ) {
+							if ( ! $product || $product->get_status() !== 'publish' ) {
 								continue;
 							}
 
-							if ( $product_obj->is_type( 'variation' ) && ( $parent_product_id = $product_obj->get_parent_id() ) ) {
+							if ( $product->is_type( 'variation' ) && ( $parent_product_id = $product->get_parent_id() ) ) {
 								$parent_product = wc_get_product( $parent_product_id );
 							}
 
 							$products_data[ $product_id ]['id'] = $product_id;
 
-							$product_name = apply_filters( 'woosc_product_name', $product_obj->get_name() );
+							$product_name = apply_filters( 'woosc_product_name', $product->get_name() );
 
 							if ( $link !== 'no' ) {
-								$products_data[ $product_id ]['name'] = apply_filters( 'woosc_product_name', '<a ' . ( $link === 'yes_popup' ? 'class="woosq-link" data-id="' . $product_id . '" data-context="woosc"' : '' ) . ' href="' . $product_obj->get_permalink() . '" draggable="false" ' . ( $link === 'yes_blank' ? 'target="_blank"' : '' ) . '>' . wp_strip_all_tags( $product_name ) . '</a>', $product_obj );
+								$products_data[ $product_id ]['name'] = apply_filters( 'woosc_product_name', '<a ' . ( $link === 'yes_popup' ? 'class="woosq-link" data-id="' . $product_id . '" data-context="woosc"' : '' ) . ' href="' . $product->get_permalink() . '" draggable="false" ' . ( $link === 'yes_blank' ? 'target="_blank"' : '' ) . '>' . wp_strip_all_tags( $product_name ) . '</a>', $product );
 							} else {
-								$products_data[ $product_id ]['name'] = apply_filters( 'woosc_product_name', wp_strip_all_tags( $product_name ), $product_obj );
+								$products_data[ $product_id ]['name'] = apply_filters( 'woosc_product_name', wp_strip_all_tags( $product_name ), $product );
 							}
 
 							if ( $remove && ! $is_share ) {
 								$products_data[ $product_id ]['name'] .= ' <span class="woosc-remove" data-id="' . $product_id . '">' . self::localization( 'table_remove', esc_html__( 'remove', 'woo-smart-compare' ) ) . '</span>';
 							}
 
-							foreach ( $fields as $field ) {
+							foreach ( $fields as $key => $field ) {
 								$field      = array_merge( [
 									'type'  => '',
 									'name'  => '',
@@ -1754,78 +1769,84 @@ if ( ! function_exists( 'woosc_init' ) ) {
 									// default fields
 									switch ( $field_name ) {
 										case 'image':
-											$image = $product_obj->get_image( self::get_setting( 'image_size', 'woosc-large' ), [
+											$image = $product->get_image( self::get_setting( 'image_size', 'woosc-large' ), [
 												'draggable' => 'false',
 												'loading'   => self::get_setting( 'bar_print', 'yes' ) === 'yes' ? false : 'lazy'
 											] );
 
 											if ( $link !== 'no' ) {
-												$products_data[ $product_id ]['image'] = apply_filters( 'woosc_product_image', '<a ' . ( $link === 'yes_popup' ? 'class="woosq-link" data-id="' . $product_id . '" data-context="woosc"' : '' ) . ' href="' . $product_obj->get_permalink() . '" draggable="false" ' . ( $link === 'yes_blank' ? 'target="_blank"' : '' ) . '>' . $image . '</a>', $product_obj );
+												$products_data[ $product_id ]['image'] = apply_filters( 'woosc_product_image', '<a ' . ( $link === 'yes_popup' ? 'class="woosq-link" data-id="' . $product_id . '" data-context="woosc"' : '' ) . ' href="' . $product->get_permalink() . '" draggable="false" ' . ( $link === 'yes_blank' ? 'target="_blank"' : '' ) . '>' . $image . '</a>', $product );
 											} else {
-												$products_data[ $product_id ]['image'] = apply_filters( 'woosc_product_image', $image, $product_obj );
+												$products_data[ $product_id ]['image'] = apply_filters( 'woosc_product_image', $image, $product );
 											}
 
 											break;
 										case 'sku':
-											$products_data[ $product_id ]['sku'] = apply_filters( 'woosc_product_sku', $product_obj->get_sku(), $product_obj );
+											$products_data[ $product_id ]['sku'] = apply_filters( 'woosc_product_sku', $product->get_sku(), $product );
 											break;
 										case 'price':
-											$products_data[ $product_id ]['price'] = apply_filters( 'woosc_product_price', $product_obj->get_price_html(), $product_obj );
+											$products_data[ $product_id ]['price'] = apply_filters( 'woosc_product_price', $product->get_price_html(), $product );
 											break;
 										case 'stock':
-											$products_data[ $product_id ]['stock'] = apply_filters( 'woosc_product_stock', wc_get_stock_html( $product_obj ), $product_obj );
+											$products_data[ $product_id ]['stock'] = apply_filters( 'woosc_product_stock', wc_get_stock_html( $product ), $product );
 											break;
 										case 'add_to_cart':
-											$products_data[ $product_id ]['add_to_cart'] = apply_filters( 'woosc_product_add_to_cart', do_shortcode( '[add_to_cart style="" show_price="false" id="' . $product_id . '"]' ), $product_obj );
+											$products_data[ $product_id ]['add_to_cart'] = apply_filters( 'woosc_product_add_to_cart', do_shortcode( '[add_to_cart style="" show_price="false" id="' . $product_id . '"]' ), $product );
 											break;
 										case 'description':
-											$description = $product_obj->get_short_description();
+											$description = $product->get_short_description();
 
-											if ( $product_obj->is_type( 'variation' ) ) {
-												$description = $product_obj->get_description();
+											if ( $product->is_type( 'variation' ) ) {
+												$description = $product->get_description();
 
 												if ( empty( $description ) && $parent_product ) {
 													$description = $parent_product->get_short_description();
 												}
 											}
 
-											$products_data[ $product_id ]['description'] = apply_filters( 'woosc_product_description', $description, $product_obj );
+											$products_data[ $product_id ]['description'] = apply_filters( 'woosc_product_description', $description, $product );
 
 											break;
 										case 'content':
-											$content = $product_obj->get_description();
+											$content = $product->get_description();
 
 											if ( $parent_product ) {
 												$content = $parent_product->get_description();
 											}
 
-											$products_data[ $product_id ]['content'] = apply_filters( 'woosc_product_content', do_shortcode( $content ), $product_obj );
+											$products_data[ $product_id ]['content'] = apply_filters( 'woosc_product_content', do_shortcode( $content ), $product );
 
 											break;
 										case 'additional':
 											ob_start();
-											wc_display_product_attributes( $product_obj );
+											wc_display_product_attributes( $product );
 											$additional = ob_get_clean();
 
-											$products_data[ $product_id ]['additional'] = apply_filters( 'woosc_product_additional', $additional, $product_obj );
+											$products_data[ $product_id ]['additional'] = apply_filters( 'woosc_product_additional', $additional, $product );
 											break;
 										case 'weight':
-											$products_data[ $product_id ]['weight'] = apply_filters( 'woosc_product_weight', wc_format_weight( $product_obj->get_weight() ), $product_obj );
+											$products_data[ $product_id ]['weight'] = apply_filters( 'woosc_product_weight', wc_format_weight( $product->get_weight() ), $product );
 											break;
 										case 'dimensions':
-											$products_data[ $product_id ]['dimensions'] = apply_filters( 'woosc_product_dimensions', wc_format_dimensions( $product_obj->get_dimensions( false ) ), $product_obj );
+											$products_data[ $product_id ]['dimensions'] = apply_filters( 'woosc_product_dimensions', wc_format_dimensions( $product->get_dimensions( false ) ), $product );
 											break;
 										case 'rating':
-											$products_data[ $product_id ]['rating'] = apply_filters( 'woosc_product_rating', wc_get_rating_html( $product_obj->get_average_rating() ), $product_obj );
+											$products_data[ $product_id ]['rating'] = apply_filters( 'woosc_product_rating', wc_get_rating_html( $product->get_average_rating() ), $product );
 											break;
 										case 'availability':
-											$product_availability                         = $product_obj->get_availability();
-											$products_data[ $product_id ]['availability'] = apply_filters( 'woosc_product_availability', $product_availability['availability'], $product_obj );
+											$product_availability                         = $product->get_availability();
+											$products_data[ $product_id ]['availability'] = apply_filters( 'woosc_product_availability', $product_availability['availability'], $product );
 											break;
 									}
 								}
+
+								if ( $field_type === 'shortcode' ) {
+									$products_data[ $product_id ][ 'sc_' . $key ] = apply_filters( 'woosc_product_sc_' . $key, do_shortcode( str_replace( '{product_id}', $product_id, $field_name ) ), $product );
+								}
 							}
 						}
+
+						wp_reset_postdata();
 
 						$count           = count( $products_data );
 						$table_class     = 'woosc_table has-' . $count;
@@ -1909,7 +1930,12 @@ if ( ! function_exists( 'woosc_init' ) ) {
 								$field_label = ! empty( $field['label'] ) ? $field['label'] : $field_name;
 							}
 
-							$row = '<tr class="tr-default tr-' . ( $tr % 2 ? 'odd' : 'even' ) . ' tr-' . esc_attr( $field_key ) . ' ' . ( ! in_array( $key, $cookie_fields ) ? 'tr-hide' : '' ) . '"><td class="td-label">' . esc_html( $field_label ) . '</td>';
+							if ( $field_type === 'shortcode' ) {
+								$field_key   = 'sc_' . $key;
+								$field_label = ! empty( $field['label'] ) ? $field['label'] : $field_name;
+							}
+
+							$row = '<tr class="tr-default tr-' . ( $tr % 2 ? 'odd' : 'even' ) . ' tr-' . esc_attr( $key ) . ' tr-' . esc_attr( $field_key ) . ' ' . ( ! in_array( $key, $cookie_fields ) ? 'tr-hide' : '' ) . '"><td class="td-label">' . esc_html( $field_label ) . '</td>';
 
 							foreach ( $products_data as $product_id => $product_data ) {
 								if ( $product_data['name'] !== '' ) {
@@ -2218,7 +2244,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 														$field_label = wc_attribute_label( $field_name );
 													}
 
-													if ( $field_type === 'custom_attribute' || $field_type === 'custom_field' ) {
+													if ( $field_type === 'custom_attribute' || $field_type === 'custom_field' || $field_type === 'shortcode' ) {
 														$field_label = ! empty( $field['label'] ) ? $field['label'] : $field_name;
 													}
 
@@ -2554,6 +2580,10 @@ if ( ! function_exists( 'woosc_init' ) ) {
 								break;
 							case 'custom_field':
 								$title = esc_html__( 'Custom field', 'woo-smart-compare' );
+
+								break;
+							case 'shortcode':
+								$title = esc_html__( 'Shortcode', 'woo-smart-compare' );
 
 								break;
 						}

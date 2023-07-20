@@ -744,6 +744,8 @@
         $('.woosc-bar-items').
             html(response.bar).
             addClass('woosc-bar-items-loaded');
+
+        $(document.body).trigger('woosc_bar_loaded');
       }
 
       if (get_data === 'table') {
@@ -779,6 +781,8 @@
         woosc_hide_empty();
         woosc_hide_similarities();
         woosc_highlight_differences();
+
+        $(document.body).trigger('woosc_table_loaded');
       }
 
       if (get_data === 'sidebar') {
@@ -791,6 +795,8 @@
         if (woosc_vars.scrollbar === 'yes') {
           $('.woosc-sidebar-items').perfectScrollbar({theme: 'wpc'});
         }
+
+        $(document.body).trigger('woosc_sidebar_loaded');
       }
     });
   }
