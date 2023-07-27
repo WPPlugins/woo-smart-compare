@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 6.0.1
+Version: 6.1.0
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -11,14 +11,14 @@ Domain Path: /languages/
 Requires at least: 4.0
 Tested up to: 6.2
 WC requires at least: 3.0
-WC tested up to: 7.8
+WC tested up to: 7.9
 */
 
 use Automattic\WooCommerce\Utilities\FeaturesUtil;
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '6.0.1' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '6.1.0' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -110,7 +110,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					}
 
 					// quick table
-					if ( self::get_setting( 'quick_table_enable', 'yes' ) === 'yes' ) {
+					if ( self::get_setting( 'quick_table_enable', 'no' ) === 'yes' ) {
 						$quick_table_position = self::get_setting( 'quick_table_position', 'above_related' );
 
 						switch ( $quick_table_position ) {
@@ -456,7 +456,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 								$bar_pos              = self::get_setting( 'bar_pos', 'bottom' );
 								$bar_align            = self::get_setting( 'bar_align', 'right' );
 								$click_outside        = self::get_setting( 'click_outside', 'yes' );
-								$quick_table_enable   = self::get_setting( 'quick_table_enable', 'yes' );
+								$quick_table_enable   = self::get_setting( 'quick_table_enable', 'no' );
 								$quick_table_position = self::get_setting( 'quick_table_position', 'above_related' );
 								$quick_table_label    = self::get_setting( 'quick_table_label', 'no' );
 								$page_myaccount       = self::get_setting( 'page_myaccount', 'yes' );
@@ -757,7 +757,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 
 																	break;
 																case 'shortcode':
-																	$title = esc_html__( 'Shortcode', 'woo-smart-compare' );
+																	$title = esc_html__( 'Custom text/shortcode', 'woo-smart-compare' );
 
 																	break;
 															}
@@ -792,6 +792,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 															// attributes
 															if ( $wc_attributes = wc_get_attribute_taxonomies() ) {
 																echo '<optgroup label="' . esc_attr__( 'Attributes', 'woo-smart-compare' ) . '">';
+																echo '<option value="all" data-type="attribute" disabled>' . esc_html__( 'All attributes', 'woo-smart-compare' ) . '</option>';
 
 																foreach ( $wc_attributes as $wc_attribute ) {
 																	echo '<option value="' . esc_attr( urlencode( 'pa_' . $wc_attribute->attribute_name ) ) . '" data-type="attribute" disabled>' . esc_html( $wc_attribute->attribute_label ) . '</option>';
@@ -801,9 +802,9 @@ if ( ! function_exists( 'woosc_init' ) ) {
 															}
 															?>
 															<optgroup label="<?php esc_attr_e( 'Custom', 'woo-smart-compare' ); ?>">
-																<option value="shortcode" data-type="shortcode"><?php esc_html_e( 'Shortcode', 'woo-smart-compare' ); ?></option>
-																<option value="custom_attribute" data-type="custom_attribute" disabled><?php esc_html_e( 'Custom attribute', 'woo-smart-compare' ); ?></option>
 																<option value="custom_field" data-type="custom_field" disabled><?php esc_html_e( 'Custom field', 'woo-smart-compare' ); ?></option>
+																<option value="custom_attribute" data-type="custom_attribute" disabled><?php esc_html_e( 'Custom attribute', 'woo-smart-compare' ); ?></option>
+																<option value="shortcode" data-type="shortcode"><?php esc_html_e( 'Custom text/shortcode', 'woo-smart-compare' ); ?></option>
 															</optgroup>
 														</select>
 														<button type="button" class="button woosc-field-add" data-setting="fields6"><?php esc_html_e( '+ Add', 'woo-smart-compare' ); ?></button>
@@ -1109,7 +1110,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 
 																	break;
 																case 'shortcode':
-																	$title = esc_html__( 'Shortcode', 'woo-smart-compare' );
+																	$title = esc_html__( 'Custom text/shortcode', 'woo-smart-compare' );
 
 																	break;
 															}
@@ -1144,6 +1145,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 															// attributes
 															if ( $wc_attributes = wc_get_attribute_taxonomies() ) {
 																echo '<optgroup label="' . esc_attr__( 'Attributes', 'woo-smart-compare' ) . '">';
+																echo '<option value="all" data-type="attribute" disabled>' . esc_html__( 'All attributes', 'woo-smart-compare' ) . '</option>';
 
 																foreach ( $wc_attributes as $wc_attribute ) {
 																	echo '<option value="' . esc_attr( urlencode( 'pa_' . $wc_attribute->attribute_name ) ) . '" data-type="attribute" disabled>' . esc_html( $wc_attribute->attribute_label ) . '</option>';
@@ -1153,9 +1155,9 @@ if ( ! function_exists( 'woosc_init' ) ) {
 															}
 															?>
 															<optgroup label="<?php esc_attr_e( 'Custom', 'woo-smart-compare' ); ?>">
-																<option value="shortcode" data-type="shortcode"><?php esc_html_e( 'Shortcode', 'woo-smart-compare' ); ?></option>
-																<option value="custom_attribute" data-type="custom_attribute" disabled><?php esc_html_e( 'Custom attribute', 'woo-smart-compare' ); ?></option>
 																<option value="custom_field" data-type="custom_field" disabled><?php esc_html_e( 'Custom field', 'woo-smart-compare' ); ?></option>
+																<option value="custom_attribute" data-type="custom_attribute" disabled><?php esc_html_e( 'Custom attribute', 'woo-smart-compare' ); ?></option>
+																<option value="shortcode" data-type="shortcode"><?php esc_html_e( 'Custom text/shortcode', 'woo-smart-compare' ); ?></option>
 															</optgroup>
 														</select>
 														<button type="button" class="button woosc-field-add" data-setting="quick_fields6"><?php esc_html_e( '+ Add', 'woo-smart-compare' ); ?></button>
@@ -1886,6 +1888,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 
 						// display product name for printing
 						if ( self::get_setting( 'bar_print', 'yes' ) === 'yes' ) {
+							$table .= apply_filters( 'woosc_print_above_name', '' );
 							$table .= '<tr class="tr-name tr-print"><td class="td-label">' . self::localization( 'field_name', esc_html__( 'Name', 'woo-smart-compare' ) ) . '</td>';
 
 							foreach ( $products_data as $product_data ) {
@@ -1897,6 +1900,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 							}
 
 							$table .= '</tr>';
+							$table .= apply_filters( 'woosc_print_below_name', '' );
 						}
 
 						$tr = 1;
@@ -2583,7 +2587,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 
 								break;
 							case 'shortcode':
-								$title = esc_html__( 'Shortcode', 'woo-smart-compare' );
+								$title = esc_html__( 'Custom text/shortcode', 'woo-smart-compare' );
 
 								break;
 						}

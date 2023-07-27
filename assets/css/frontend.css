@@ -1151,12 +1151,6 @@ body.woocommerce-cart .woosc-hide-checkout, body.woocommerce-checkout .woosc-hid
     }
 }
 
-@media print {
-    .woosc_table .tr-add_to_cart {
-        display: none;
-    }
-}
-
 .woosc-area .woosc-inner .woosc-bar.woosc-bar-bubble {
     background-color: transparent !important;
     background: none !important;
@@ -1500,11 +1494,23 @@ body.woocommerce-cart .woosc-hide-checkout, body.woocommerce-checkout .woosc-hid
 
 /* Print */
 
-.woosc-area .table-print, .woosc-area .tr-print, .woosc-area .td-print, .woosc_table .tr-print, .woosc_table .td-print {
+.woosc-print, .woosc-area .table-print, .woosc-area .tr-print, .woosc-area .td-print, .woosc_table .tr-print, .woosc_table .td-print {
     display: none;
 }
 
 @media print {
+    .woosc-print {
+        display: block;
+    }
+
+    div.woosc-print {
+        display: block;
+    }
+
+    span.woosc-print {
+        display: inline-block;
+    }
+
     .woosc-area .table-print {
         display: table;
     }
@@ -1553,5 +1559,9 @@ body.woocommerce-cart .woosc-hide-checkout, body.woocommerce-checkout .woosc-hid
         text-transform: uppercase;
         pointer-events: none;
         text-decoration: none;
+    }
+
+    .woosc_table .tr-add_to_cart {
+        display: none;
     }
 }

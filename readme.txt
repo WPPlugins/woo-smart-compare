@@ -4,7 +4,7 @@ Donate link: https://wpclever.net
 Tags: woocommerce, woo, wpc, smart, compare, product-compare, smart-compare
 Requires at least: 4.0
 Tested up to: 6.2
-Stable tag: 6.0.1
+Stable tag: 6.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -95,8 +95,11 @@ Example:
 
 == Changelog ==
 
+= 6.1.0 =
+* Updated: Optimized the code
+
 = 6.0.1 =
-* Added: Shortcode field
+* Added: Custom text/shortcode field
 
 = 6.0.0 =
 * Updated: New interface for fields manager
