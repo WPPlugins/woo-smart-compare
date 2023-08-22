@@ -81,6 +81,7 @@
 
     var data = {
       action: 'woosc_share',
+      nonce: woosc_vars.nonce,
     };
 
     jQuery.post(woosc_vars.ajax_url, data, function(response) {
@@ -476,6 +477,7 @@
     var data = {
       action: 'woosc_search',
       keyword: $('#woosc_search_input').val(),
+      nonce: woosc_vars.nonce,
     };
 
     $.post(woosc_vars.ajax_url, data, function(response) {
@@ -728,6 +730,7 @@
     var data = {
       action: 'woosc_load_data',
       get_data: get_data,
+      nonce: woosc_vars.nonce,
     };
 
     if (get_data === 'table') {

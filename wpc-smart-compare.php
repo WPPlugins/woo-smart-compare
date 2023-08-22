@@ -3,13 +3,13 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 6.1.0
+Version: 6.1.1
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
 Domain Path: /languages/
 Requires at least: 4.0
-Tested up to: 6.2
+Tested up to: 6.3
 WC requires at least: 3.0
 WC tested up to: 7.9
 */
@@ -18,7 +18,7 @@ use Automattic\WooCommerce\Utilities\FeaturesUtil;
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '6.1.0' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '6.1.1' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -279,19 +279,19 @@ if ( ! function_exists( 'woosc_init' ) ) {
 						wp_enqueue_script( 'notiny', WOOSC_URI . 'assets/libs/notiny/notiny.js', [ 'jquery' ], WOOSC_VERSION, true );
 					}
 
+					if ( self::get_setting( 'button_icon', 'no' ) !== 'no' ) {
+						wp_enqueue_style( 'woosc-icons', WOOSC_URI . 'assets/css/icons.css', [], WOOSC_VERSION );
+					}
+
 					// frontend css & js
 					wp_enqueue_style( 'woosc-frontend', WOOSC_URI . 'assets/css/frontend.css', [], WOOSC_VERSION );
 					wp_enqueue_script( 'woosc-frontend', WOOSC_URI . 'assets/js/frontend.js', [
 						'jquery',
 						'jquery-ui-sortable'
 					], WOOSC_VERSION, true );
-
-					if ( self::get_setting( 'button_icon', 'no' ) !== 'no' ) {
-						wp_enqueue_style( 'woosc-icons', WOOSC_URI . 'assets/css/icons.css', [], WOOSC_VERSION );
-					}
-
 					wp_localize_script( 'woosc-frontend', 'woosc_vars', [
 							'ajax_url'           => admin_url( 'admin-ajax.php' ),
+							'nonce'              => wp_create_nonce( 'woosc-security' ),
 							'hash'               => self::get_setting( 'hash', '6' ),
 							'user_id'            => md5( 'woosc' . get_current_user_id() ),
 							'page_url'           => self::get_page_url(),
@@ -1602,6 +1602,8 @@ if ( ! function_exists( 'woosc_init' ) ) {
 				}
 
 				function load_data() {
+					check_ajax_referer( 'woosc-security', 'nonce' );
+
 					$data = [];
 
 					if ( isset( $_REQUEST['get_data'] ) && ( sanitize_key( $_REQUEST['get_data'] ) === 'bar' ) ) {
@@ -2011,6 +2013,8 @@ if ( ! function_exists( 'woosc_init' ) ) {
 				}
 
 				function search() {
+					check_ajax_referer( 'woosc-security', 'nonce' );
+
 					$keyword  = sanitize_text_field( $_POST['keyword'] );
 					$cats     = self::get_setting( 'search_cats', [] );
 					$products = $related = [];
@@ -2517,6 +2521,8 @@ if ( ! function_exists( 'woosc_init' ) ) {
 				}
 
 				function share() {
+					check_ajax_referer( 'woosc-security', 'nonce' );
+
 					$products = '';
 					$cookie   = 'woosc_products_' . md5( 'woosc' . get_current_user_id() );
 
