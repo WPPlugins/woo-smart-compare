@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 6.1.1
+Version: 6.1.2
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -11,14 +11,14 @@ Domain Path: /languages/
 Requires at least: 4.0
 Tested up to: 6.3
 WC requires at least: 3.0
-WC tested up to: 7.9
+WC tested up to: 8.0
 */
 
 use Automattic\WooCommerce\Utilities\FeaturesUtil;
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '6.1.1' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '6.1.2' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -41,7 +41,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 		if ( ! function_exists( 'WC' ) || ! version_compare( WC()->version, '3.0', '>=' ) ) {
 			add_action( 'admin_notices', 'woosc_notice_wc' );
 
-			return;
+			return null;
 		}
 
 		if ( ! class_exists( 'WPCleverWoosc' ) && class_exists( 'WC_Product' ) ) {
@@ -75,19 +75,16 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					add_filter( 'wp_dropdown_cats', [ $this, 'dropdown_cats_multiple' ], 10, 2 );
 
 					// ajax search
-					add_action( 'wp_ajax_woosc_search', [ $this, 'search' ] );
-					add_action( 'wp_ajax_nopriv_woosc_search', [ $this, 'search' ] );
-
-					// ajax load data
-					add_action( 'wp_ajax_woosc_load_data', [ $this, 'load_data' ] );
-					add_action( 'wp_ajax_nopriv_woosc_load_data', [ $this, 'load_data' ] );
+					add_action( 'wp_ajax_woosc_search', [ $this, 'ajax_search' ] );
+					add_action( 'wp_ajax_nopriv_woosc_search', [ $this, 'ajax_search' ] );
 
 					// ajax share
-					add_action( 'wp_ajax_woosc_share', [ $this, 'share' ] );
-					add_action( 'wp_ajax_nopriv_woosc_share', [ $this, 'share' ] );
+					add_action( 'wp_ajax_woosc_share', [ $this, 'ajax_share' ] );
+					add_action( 'wp_ajax_nopriv_woosc_share', [ $this, 'ajax_share' ] );
 
-					// ajax add field
-					add_action( 'wp_ajax_woosc_add_field', [ $this, 'ajax_add_field' ] );
+					// ajax load data
+					add_action( 'wp_ajax_woosc_load_data', [ $this, 'ajax_load_data' ] );
+					add_action( 'wp_ajax_nopriv_woosc_load_data', [ $this, 'ajax_load_data' ] );
 
 					// add to compare
 					add_action( 'template_redirect', [ $this, 'add_by_link' ] );
@@ -95,6 +92,9 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					// settings page
 					add_action( 'admin_init', [ $this, 'register_settings' ] );
 					add_action( 'admin_menu', [ $this, 'admin_menu' ] );
+
+					// ajax add field
+					add_action( 'wp_ajax_woosc_add_field', [ $this, 'ajax_add_field' ] );
 
 					// settings link
 					add_filter( 'plugin_action_links', [ $this, 'action_links' ], 10, 2 );
@@ -394,41 +394,41 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					add_thickbox();
 					$active_tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'settings';
 					?>
-					<div class="wpclever_settings_page wrap">
-						<h1 class="wpclever_settings_page_title"><?php echo esc_html__( 'WPC Smart Compare', 'woo-smart-compare' ) . ' ' . WOOSC_VERSION; ?></h1>
-						<div class="wpclever_settings_page_desc about-text">
-							<p>
+                    <div class="wpclever_settings_page wrap">
+                        <h1 class="wpclever_settings_page_title"><?php echo esc_html__( 'WPC Smart Compare', 'woo-smart-compare' ) . ' ' . WOOSC_VERSION; ?></h1>
+                        <div class="wpclever_settings_page_desc about-text">
+                            <p>
 								<?php printf( esc_html__( 'Thank you for using our plugin! If you are satisfied, please reward it a full five-star %s rating.', 'woo-smart-compare' ), '<span style="color:#ffb900">&#9733;&#9733;&#9733;&#9733;&#9733;</span>' ); ?>
-								<br/>
-								<a href="<?php echo esc_url( WOOSC_REVIEWS ); ?>" target="_blank"><?php esc_html_e( 'Reviews', 'woo-smart-compare' ); ?></a> |
-								<a href="<?php echo esc_url( WOOSC_CHANGELOG ); ?>" target="_blank"><?php esc_html_e( 'Changelog', 'woo-smart-compare' ); ?></a> |
-								<a href="<?php echo esc_url( WOOSC_DISCUSSION ); ?>" target="_blank"><?php esc_html_e( 'Discussion', 'woo-smart-compare' ); ?></a>
-							</p>
-						</div>
+                                <br/>
+                                <a href="<?php echo esc_url( WOOSC_REVIEWS ); ?>" target="_blank"><?php esc_html_e( 'Reviews', 'woo-smart-compare' ); ?></a> |
+                                <a href="<?php echo esc_url( WOOSC_CHANGELOG ); ?>" target="_blank"><?php esc_html_e( 'Changelog', 'woo-smart-compare' ); ?></a> |
+                                <a href="<?php echo esc_url( WOOSC_DISCUSSION ); ?>" target="_blank"><?php esc_html_e( 'Discussion', 'woo-smart-compare' ); ?></a>
+                            </p>
+                        </div>
 						<?php if ( isset( $_GET['settings-updated'] ) && $_GET['settings-updated'] ) {
 							flush_rewrite_rules();
 							?>
-							<div class="notice notice-success is-dismissible">
-								<p><?php esc_html_e( 'Settings updated.', 'woo-smart-compare' ); ?></p>
-							</div>
+                            <div class="notice notice-success is-dismissible">
+                                <p><?php esc_html_e( 'Settings updated.', 'woo-smart-compare' ); ?></p>
+                            </div>
 						<?php } ?>
-						<div class="wpclever_settings_page_nav">
-							<h2 class="nav-tab-wrapper">
-								<a href="<?php echo admin_url( 'admin.php?page=wpclever-woosc&tab=settings' ); ?>" class="<?php echo esc_attr( $active_tab === 'settings' ? 'nav-tab nav-tab-active' : 'nav-tab' ); ?>">
+                        <div class="wpclever_settings_page_nav">
+                            <h2 class="nav-tab-wrapper">
+                                <a href="<?php echo admin_url( 'admin.php?page=wpclever-woosc&tab=settings' ); ?>" class="<?php echo esc_attr( $active_tab === 'settings' ? 'nav-tab nav-tab-active' : 'nav-tab' ); ?>">
 									<?php esc_html_e( 'Settings', 'woo-smart-compare' ); ?>
-								</a>
-								<a href="<?php echo admin_url( 'admin.php?page=wpclever-woosc&tab=localization' ); ?>" class="<?php echo esc_attr( $active_tab === 'localization' ? 'nav-tab nav-tab-active' : 'nav-tab' ); ?>">
+                                </a>
+                                <a href="<?php echo admin_url( 'admin.php?page=wpclever-woosc&tab=localization' ); ?>" class="<?php echo esc_attr( $active_tab === 'localization' ? 'nav-tab nav-tab-active' : 'nav-tab' ); ?>">
 									<?php esc_html_e( 'Localization', 'woo-smart-compare' ); ?>
-								</a>
-								<a href="<?php echo admin_url( 'admin.php?page=wpclever-woosc&tab=premium' ); ?>" class="<?php echo esc_attr( $active_tab === 'premium' ? 'nav-tab nav-tab-active' : 'nav-tab' ); ?>" style="color: #c9356e">
+                                </a>
+                                <a href="<?php echo admin_url( 'admin.php?page=wpclever-woosc&tab=premium' ); ?>" class="<?php echo esc_attr( $active_tab === 'premium' ? 'nav-tab nav-tab-active' : 'nav-tab' ); ?>" style="color: #c9356e">
 									<?php esc_html_e( 'Premium Version', 'woo-smart-compare' ); ?>
-								</a>
-								<a href="<?php echo admin_url( 'admin.php?page=wpclever-kit' ); ?>" class="nav-tab">
+                                </a>
+                                <a href="<?php echo admin_url( 'admin.php?page=wpclever-kit' ); ?>" class="nav-tab">
 									<?php esc_html_e( 'Essential Kit', 'woo-smart-compare' ); ?>
-								</a>
-							</h2>
-						</div>
-						<div class="wpclever_settings_page_content">
+                                </a>
+                            </h2>
+                        </div>
+                        <div class="wpclever_settings_page_content">
 							<?php if ( $active_tab === 'settings' ) {
 								$adding               = self::get_setting( 'adding', 'prepend' );
 								$hide_checkout        = self::get_setting( 'hide_checkout', 'yes' );
@@ -463,145 +463,145 @@ if ( ! function_exists( 'woosc_init' ) ) {
 								$menu_action          = self::get_setting( 'menu_action', 'open_popup' );
 								$open_button_action   = self::get_setting( 'open_button_action', 'open_popup' );
 								?>
-								<form method="post" action="options.php">
-									<input type="hidden" name="woosc_settings[hash]" value="<?php echo esc_attr( self::generate_key( 4, true ) ); ?>"/>
-									<table class="form-table">
-										<tr class="heading">
-											<th colspan="2">
+                                <form method="post" action="options.php">
+                                    <input type="hidden" name="woosc_settings[hash]" value="<?php echo esc_attr( self::generate_key( 4, true ) ); ?>"/>
+                                    <table class="form-table">
+                                        <tr class="heading">
+                                            <th colspan="2">
 												<?php esc_html_e( 'General', 'woo-smart-compare' ); ?>
-											</th>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Product adding', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[adding]">
-													<option value="prepend" <?php selected( $adding, 'prepend' ); ?>><?php esc_html_e( 'Prepend', 'woo-smart-compare' ); ?></option>
-													<option value="append" <?php selected( $adding, 'append' ); ?>><?php esc_html_e( 'Append', 'woo-smart-compare' ); ?></option>
-												</select>
-												<span class="description"><?php esc_html_e( 'The new product will be added to the first or last of the list?', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Hide on cart & checkout page', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[hide_checkout]">
-													<option value="yes" <?php selected( $hide_checkout, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
-													<option value="no" <?php selected( $hide_checkout, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
-												</select>
-												<span class="description"><?php esc_html_e( 'Hide the comparison table and comparison bar on the cart & checkout page?', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Hide if empty', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[hide_empty]">
-													<option value="yes" <?php selected( $hide_empty, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
-													<option value="no" <?php selected( $hide_empty, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
-												</select>
-												<span class="description"><?php esc_html_e( 'Hide the comparison table and comparison bar if haven\'t any product.', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Limit', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="number" min="1" max="100" step="1" name="woosc_settings[limit]" value="<?php echo self::get_setting( 'limit', '100' ); ?>"/>
-												<span class="description"><?php esc_html_e( 'The maximum of products can be added to the comparison table.', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Comparison page', 'woo-smart-compare' ); ?></th>
-											<td>
+                                            </th>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Product adding', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[adding]">
+                                                    <option value="prepend" <?php selected( $adding, 'prepend' ); ?>><?php esc_html_e( 'Prepend', 'woo-smart-compare' ); ?></option>
+                                                    <option value="append" <?php selected( $adding, 'append' ); ?>><?php esc_html_e( 'Append', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                                <span class="description"><?php esc_html_e( 'The new product will be added to the first or last of the list?', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Hide on cart & checkout page', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[hide_checkout]">
+                                                    <option value="yes" <?php selected( $hide_checkout, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
+                                                    <option value="no" <?php selected( $hide_checkout, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                                <span class="description"><?php esc_html_e( 'Hide the comparison table and comparison bar on the cart & checkout page?', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Hide if empty', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[hide_empty]">
+                                                    <option value="yes" <?php selected( $hide_empty, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
+                                                    <option value="no" <?php selected( $hide_empty, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                                <span class="description"><?php esc_html_e( 'Hide the comparison table and comparison bar if haven\'t any product.', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Limit', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="number" min="1" max="100" step="1" name="woosc_settings[limit]" value="<?php echo self::get_setting( 'limit', '100' ); ?>"/>
+                                                <span class="description"><?php esc_html_e( 'The maximum of products can be added to the comparison table.', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Comparison page', 'woo-smart-compare' ); ?></th>
+                                            <td>
 												<?php wp_dropdown_pages( [
 													'selected'          => self::get_setting( 'page_id', '' ),
 													'name'              => 'woosc_settings[page_id]',
 													'show_option_none'  => esc_html__( 'Choose a page', 'woo-smart-compare' ),
 													'option_none_value' => '',
 												] ); ?>
-												<span class="description"><?php printf( esc_html__( 'Add shortcode %s to display the comparison table on this page.', 'woo-smart-compare' ), '<code>[woosc_list]</code>' ); ?></span>
-											</td>
-										</tr>
-										<tr class="heading">
-											<th>
+                                                <span class="description"><?php printf( esc_html__( 'Add shortcode %s to display the comparison table on this page.', 'woo-smart-compare' ), '<code>[woosc_list]</code>' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr class="heading">
+                                            <th>
 												<?php esc_html_e( 'Compare button', 'woo-smart-compare' ); ?>
-											</th>
-											<td></td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Type', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[button_type]">
-													<option value="button" <?php selected( $button_type, 'button' ); ?>><?php esc_html_e( 'Button', 'woo-smart-compare' ); ?></option>
-													<option value="link" <?php selected( $button_type, 'link' ); ?>><?php esc_html_e( 'Link', 'woo-smart-compare' ); ?></option>
-												</select>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Use icon', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[button_icon]" class="woosc_button_icon">
-													<option value="left" <?php selected( $button_icon, 'left' ); ?>><?php esc_html_e( 'Icon on the left', 'woo-smart-compare' ); ?></option>
-													<option value="right" <?php selected( $button_icon, 'right' ); ?>><?php esc_html_e( 'Icon on the right', 'woo-smart-compare' ); ?></option>
-													<option value="only" <?php selected( $button_icon, 'only' ); ?>><?php esc_html_e( 'Icon only', 'woo-smart-compare' ); ?></option>
-													<option value="no" <?php selected( $button_icon, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
-												</select>
-											</td>
-										</tr>
-										<tr class="woosc-show-if-button-icon">
-											<th><?php esc_html_e( 'Normal icon', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[button_normal_icon]" class="woosc_icon_picker">
+                                            </th>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Type', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[button_type]">
+                                                    <option value="button" <?php selected( $button_type, 'button' ); ?>><?php esc_html_e( 'Button', 'woo-smart-compare' ); ?></option>
+                                                    <option value="link" <?php selected( $button_type, 'link' ); ?>><?php esc_html_e( 'Link', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Use icon', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[button_icon]" class="woosc_button_icon">
+                                                    <option value="left" <?php selected( $button_icon, 'left' ); ?>><?php esc_html_e( 'Icon on the left', 'woo-smart-compare' ); ?></option>
+                                                    <option value="right" <?php selected( $button_icon, 'right' ); ?>><?php esc_html_e( 'Icon on the right', 'woo-smart-compare' ); ?></option>
+                                                    <option value="only" <?php selected( $button_icon, 'only' ); ?>><?php esc_html_e( 'Icon only', 'woo-smart-compare' ); ?></option>
+                                                    <option value="no" <?php selected( $button_icon, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr class="woosc-show-if-button-icon">
+                                            <th><?php esc_html_e( 'Normal icon', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[button_normal_icon]" class="woosc_icon_picker">
 													<?php for ( $i = 1; $i <= 79; $i ++ ) {
 														echo '<option value="woosc-icon-' . $i . '" ' . selected( $button_normal_icon, 'woosc-icon-' . $i, false ) . '>woosc-icon-' . $i . '</option>';
 													} ?>
-												</select>
-											</td>
-										</tr>
-										<tr class="woosc-show-if-button-icon">
-											<th><?php esc_html_e( 'Added icon', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[button_added_icon]" class="woosc_icon_picker">
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr class="woosc-show-if-button-icon">
+                                            <th><?php esc_html_e( 'Added icon', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[button_added_icon]" class="woosc_icon_picker">
 													<?php for ( $i = 1; $i <= 79; $i ++ ) {
 														echo '<option value="woosc-icon-' . $i . '" ' . selected( $button_added_icon, 'woosc-icon-' . $i, false ) . '>woosc-icon-' . $i . '</option>';
 													} ?>
-												</select>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Action', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[button_action]" class="woosc_button_action">
-													<option value="show_bar" <?php selected( $button_action, 'show_bar' ); ?>><?php esc_html_e( 'Open comparison bar', 'woo-smart-compare' ); ?></option>
-													<option value="show_table" <?php selected( $button_action, 'show_table' ); ?>><?php esc_html_e( 'Open comparison table', 'woo-smart-compare' ); ?></option>
-													<option value="show_sidebar" <?php selected( $button_action, 'show_sidebar' ); ?>><?php esc_html_e( 'Open comparison sidebar', 'woo-smart-compare' ); ?></option>
-													<option value="show_message" <?php selected( $button_action, 'show_message' ); ?>><?php esc_html_e( 'Show message', 'woo-smart-compare' ); ?></option>
-													<option value="none" <?php selected( $button_action, 'none' ); ?>><?php esc_html_e( 'Add to compare solely', 'woo-smart-compare' ); ?></option>
-												</select>
-												<span class="description"><?php esc_html_e( 'Action triggered by clicking on the compare button.', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr class="woosc_button_action_hide woosc_button_action_show_message">
-											<th scope="row"><?php esc_html_e( 'Message position', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[message_position]">
-													<option value="right-top" <?php selected( $message_position, 'right-top' ); ?>><?php esc_html_e( 'right-top', 'woo-smart-compare' ); ?></option>
-													<option value="right-bottom" <?php selected( $message_position, 'right-bottom' ); ?>><?php esc_html_e( 'right-bottom', 'woo-smart-compare' ); ?></option>
-													<option value="fluid-top" <?php selected( $message_position, 'fluid-top' ); ?>><?php esc_html_e( 'center-top', 'woo-smart-compare' ); ?></option>
-													<option value="fluid-bottom" <?php selected( $message_position, 'fluid-bottom' ); ?>><?php esc_html_e( 'center-bottom', 'woo-smart-compare' ); ?></option>
-													<option value="left-top" <?php selected( $message_position, 'left-top' ); ?>><?php esc_html_e( 'left-top', 'woo-smart-compare' ); ?></option>
-													<option value="left-bottom" <?php selected( $message_position, 'left-bottom' ); ?>><?php esc_html_e( 'left-bottom', 'woo-smart-compare' ); ?></option>
-												</select>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Extra class (optional)', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_settings[button_class]" value="<?php echo self::get_setting( 'button_class', '' ); ?>"/>
-												<span class="description"><?php esc_html_e( 'Add extra class for action button/link, split by one space.', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Position on archive page', 'woo-smart-compare' ); ?></th>
-											<td>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Action', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[button_action]" class="woosc_button_action">
+                                                    <option value="show_bar" <?php selected( $button_action, 'show_bar' ); ?>><?php esc_html_e( 'Open comparison bar', 'woo-smart-compare' ); ?></option>
+                                                    <option value="show_table" <?php selected( $button_action, 'show_table' ); ?>><?php esc_html_e( 'Open comparison table', 'woo-smart-compare' ); ?></option>
+                                                    <option value="show_sidebar" <?php selected( $button_action, 'show_sidebar' ); ?>><?php esc_html_e( 'Open comparison sidebar', 'woo-smart-compare' ); ?></option>
+                                                    <option value="show_message" <?php selected( $button_action, 'show_message' ); ?>><?php esc_html_e( 'Show message', 'woo-smart-compare' ); ?></option>
+                                                    <option value="none" <?php selected( $button_action, 'none' ); ?>><?php esc_html_e( 'Add to compare solely', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                                <span class="description"><?php esc_html_e( 'Action triggered by clicking on the compare button.', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr class="woosc_button_action_hide woosc_button_action_show_message">
+                                            <th scope="row"><?php esc_html_e( 'Message position', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[message_position]">
+                                                    <option value="right-top" <?php selected( $message_position, 'right-top' ); ?>><?php esc_html_e( 'right-top', 'woo-smart-compare' ); ?></option>
+                                                    <option value="right-bottom" <?php selected( $message_position, 'right-bottom' ); ?>><?php esc_html_e( 'right-bottom', 'woo-smart-compare' ); ?></option>
+                                                    <option value="fluid-top" <?php selected( $message_position, 'fluid-top' ); ?>><?php esc_html_e( 'center-top', 'woo-smart-compare' ); ?></option>
+                                                    <option value="fluid-bottom" <?php selected( $message_position, 'fluid-bottom' ); ?>><?php esc_html_e( 'center-bottom', 'woo-smart-compare' ); ?></option>
+                                                    <option value="left-top" <?php selected( $message_position, 'left-top' ); ?>><?php esc_html_e( 'left-top', 'woo-smart-compare' ); ?></option>
+                                                    <option value="left-bottom" <?php selected( $message_position, 'left-bottom' ); ?>><?php esc_html_e( 'left-bottom', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Extra class (optional)', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_settings[button_class]" value="<?php echo self::get_setting( 'button_class', '' ); ?>"/>
+                                                <span class="description"><?php esc_html_e( 'Add extra class for action button/link, split by one space.', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Position on archive page', 'woo-smart-compare' ); ?></th>
+                                            <td>
 												<?php
 												$btn_a = apply_filters( 'woosc_button_position_archive', 'default' );
 												$pos_a = apply_filters( 'woosc_button_positions_archive', [
@@ -614,7 +614,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 													'0'                  => esc_html__( 'None (hide it)', 'woo-smart-compare' ),
 												] );
 												?>
-												<select name="woosc_settings[button_archive]" <?php echo esc_attr( $btn_a !== 'default' ? 'disabled' : '' ); ?>>
+                                                <select name="woosc_settings[button_archive]" <?php echo esc_attr( $btn_a !== 'default' ? 'disabled' : '' ); ?>>
 													<?php
 													if ( $btn_a === 'default' ) {
 														$btn_a = self::get_setting( 'button_archive', apply_filters( 'woosc_button_position_archive_default', 'after_add_to_cart' ) );
@@ -624,12 +624,12 @@ if ( ! function_exists( 'woosc_init' ) ) {
 														echo '<option value="' . esc_attr( $k ) . '" ' . ( ( strval( $k ) === strval( $btn_a ) ) || ( $k === $btn_a ) || ( empty( $btn_a ) && empty( $k ) ) ? 'selected' : '' ) . '>' . esc_html( $p ) . '</option>';
 													}
 													?>
-												</select>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Position on single page', 'woo-smart-compare' ); ?></th>
-											<td>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Position on single page', 'woo-smart-compare' ); ?></th>
+                                            <td>
 												<?php
 												$btn_s = apply_filters( 'woosc_button_position_single', 'default' );
 												$pos_s = apply_filters( 'woosc_button_positions_single', [
@@ -643,7 +643,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 													'0'  => esc_html__( 'None (hide it)', 'woo-smart-compare' ),
 												] );
 												?>
-												<select name="woosc_settings[button_single]" <?php echo esc_attr( $btn_s !== 'default' ? 'disabled' : '' ); ?>>
+                                                <select name="woosc_settings[button_single]" <?php echo esc_attr( $btn_s !== 'default' ? 'disabled' : '' ); ?>>
 													<?php
 													if ( $btn_s === 'default' ) {
 														$btn_s = self::get_setting( 'button_single', apply_filters( 'woosc_button_position_single_default', '31' ) );
@@ -653,18 +653,18 @@ if ( ! function_exists( 'woosc_init' ) ) {
 														echo '<option value="' . esc_attr( $k ) . '" ' . ( ( strval( $k ) === strval( $btn_s ) ) || ( $k === $btn_s ) || ( empty( $btn_s ) && empty( $k ) ) ? 'selected' : '' ) . '>' . esc_html( $p ) . '</option>';
 													}
 													?>
-												</select>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Manual', 'woo-smart-compare' ); ?></th>
-											<td>
-												<span class="description"><?php printf( esc_html__( 'You can use the shortcode %s, eg. %s for the product with ID is 99.', 'woo-smart-compare' ), '<code>[woosc id="{product id}"]</code>', '<code>[woosc id="99"]</code>' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Categories', 'woo-smart-compare' ); ?></th>
-											<td>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Manual', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <span class="description"><?php printf( esc_html__( 'You can use the shortcode %s, eg. %s for the product with ID is 99.', 'woo-smart-compare' ), '<code>[woosc id="{product id}"]</code>', '<code>[woosc id="99"]</code>' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Categories', 'woo-smart-compare' ); ?></th>
+                                            <td>
 												<?php
 												$cats = self::get_setting( 'search_cats', [] );
 
@@ -684,46 +684,46 @@ if ( ! function_exists( 'woosc_init' ) ) {
 														'selected'         => implode( ',', $cats )
 													] );
 												?>
-												<span class="description"><?php esc_html_e( 'Only show the compare button for products in selected categories.', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Remove when clicking again', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[click_again]">
-													<option value="yes" <?php selected( $click_again, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
-													<option value="no" <?php selected( $click_again, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
-												</select>
-												<span class="description"><?php esc_html_e( 'Do you want to remove product when clicking again?', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr class="heading">
-											<th>
+                                                <span class="description"><?php esc_html_e( 'Only show the compare button for products in selected categories.', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Remove when clicking again', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[click_again]">
+                                                    <option value="yes" <?php selected( $click_again, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
+                                                    <option value="no" <?php selected( $click_again, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                                <span class="description"><?php esc_html_e( 'Do you want to remove product when clicking again?', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr class="heading">
+                                            <th>
 												<?php esc_html_e( 'Comparison sidebar', 'woo-smart-compare' ); ?>
-											</th>
-											<td></td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Position', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[sidebar_position]">
-													<option value="right" <?php selected( $sidebar_position, 'right' ); ?>><?php esc_html_e( 'Right', 'woo-smart-compare' ); ?></option>
-													<option value="left" <?php selected( $sidebar_position, 'left' ); ?>><?php esc_html_e( 'Left', 'woo-smart-compare' ); ?></option>
-												</select>
-											</td>
-										</tr>
-										<tr class="heading">
-											<th>
+                                            </th>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Position', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[sidebar_position]">
+                                                    <option value="right" <?php selected( $sidebar_position, 'right' ); ?>><?php esc_html_e( 'Right', 'woo-smart-compare' ); ?></option>
+                                                    <option value="left" <?php selected( $sidebar_position, 'left' ); ?>><?php esc_html_e( 'Left', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr class="heading">
+                                            <th>
 												<?php esc_html_e( 'Comparison table', 'woo-smart-compare' ); ?>
-											</th>
-											<td></td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Fields', 'woo-smart-compare' ); ?></th>
-											<td>
-												<p class="description"><?php esc_html_e( 'Choose fields that you want to show on the comparison table. You also can drag/drop to rearrange these fields.', 'woo-smart-compare' ); ?></p>
-												<div class="woosc-fields-wrapper">
-													<div class="woosc-fields">
+                                            </th>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Fields', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <p class="description"><?php esc_html_e( 'Choose fields that you want to show on the comparison table. You also can drag/drop to rearrange these fields.', 'woo-smart-compare' ); ?></p>
+                                                <div class="woosc-fields-wrapper">
+                                                    <div class="woosc-fields">
 														<?php
 														$saved_fields6 = self::get_fields();
 
@@ -774,9 +774,9 @@ if ( ! function_exists( 'woosc_init' ) ) {
 															echo '</div>';
 														}
 														?>
-													</div>
-													<div class="woosc-fields-more">
-														<select class="woosc-field-types">
+                                                    </div>
+                                                    <div class="woosc-fields-more">
+                                                        <select class="woosc-field-types">
 															<?php
 															// default fields
 															if ( ! empty( self::$fields ) ) {
@@ -801,24 +801,24 @@ if ( ! function_exists( 'woosc_init' ) ) {
 																echo '</optgroup>';
 															}
 															?>
-															<optgroup label="<?php esc_attr_e( 'Custom', 'woo-smart-compare' ); ?>">
-																<option value="custom_field" data-type="custom_field" disabled><?php esc_html_e( 'Custom field', 'woo-smart-compare' ); ?></option>
-																<option value="custom_attribute" data-type="custom_attribute" disabled><?php esc_html_e( 'Custom attribute', 'woo-smart-compare' ); ?></option>
-																<option value="shortcode" data-type="shortcode"><?php esc_html_e( 'Custom text/shortcode', 'woo-smart-compare' ); ?></option>
-															</optgroup>
-														</select>
-														<button type="button" class="button woosc-field-add" data-setting="fields6"><?php esc_html_e( '+ Add', 'woo-smart-compare' ); ?></button>
-													</div>
-													<p class="description" style="color: #c9356e">
-														* Adding attribute/custom-attribute/custom-field only available on Premium Version. Click
-														<a href="https://wpclever.net/downloads/smart-compare?utm_source=pro&utm_medium=woosc&utm_campaign=wporg" target="_blank">here</a> to buy, just $29!
-													</p>
-												</div>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Image size', 'woo-smart-compare' ); ?></th>
-											<td>
+                                                            <optgroup label="<?php esc_attr_e( 'Custom', 'woo-smart-compare' ); ?>">
+                                                                <option value="custom_field" data-type="custom_field" disabled><?php esc_html_e( 'Custom field', 'woo-smart-compare' ); ?></option>
+                                                                <option value="custom_attribute" data-type="custom_attribute" disabled><?php esc_html_e( 'Custom attribute', 'woo-smart-compare' ); ?></option>
+                                                                <option value="shortcode" data-type="shortcode"><?php esc_html_e( 'Custom text/shortcode', 'woo-smart-compare' ); ?></option>
+                                                            </optgroup>
+                                                        </select>
+                                                        <button type="button" class="button woosc-field-add" data-setting="fields6"><?php esc_html_e( '+ Add', 'woo-smart-compare' ); ?></button>
+                                                    </div>
+                                                    <p class="description" style="color: #c9356e">
+                                                        * Adding attribute/custom-attribute/custom-field only available on Premium Version. Click
+                                                        <a href="https://wpclever.net/downloads/smart-compare?utm_source=pro&utm_medium=woosc&utm_campaign=wporg" target="_blank">here</a> to buy, just $29!
+                                                    </p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Image size', 'woo-smart-compare' ); ?></th>
+                                            <td>
 												<?php
 												$image_size          = self::get_setting( 'image_size', 'woosc-large' );
 												$image_sizes         = self::get_image_sizes();
@@ -838,245 +838,245 @@ if ( ! function_exists( 'woosc_init' ) ) {
 													echo '</select>';
 												}
 												?>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Link to individual product', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[link]">
-													<option value="yes" <?php selected( $link, 'yes' ); ?>><?php esc_html_e( 'Yes, open in the same tab', 'woo-smart-compare' ); ?></option>
-													<option value="yes_blank" <?php selected( $link, 'yes_blank' ); ?>><?php esc_html_e( 'Yes, open in the new tab', 'woo-smart-compare' ); ?></option>
-													<option value="yes_popup" <?php selected( $link, 'yes_popup' ); ?>><?php esc_html_e( 'Yes, open quick view popup', 'woo-smart-compare' ); ?></option>
-													<option value="no" <?php selected( $link, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
-												</select> <span class="description">If you choose "Open quick view popup", please install <a href="<?php echo esc_url( admin_url( 'plugin-install.php?tab=plugin-information&plugin=woo-smart-quick-view&TB_iframe=true&width=800&height=550' ) ); ?>" class="thickbox" title="WPC Smart Quick View">WPC Smart Quick View</a> to make it work.</span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( '"Settings" button', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[table_settings]">
-													<option value="yes" <?php selected( $table_settings, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
-													<option value="no" <?php selected( $table_settings, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
-												</select>
-												<span class="description"><?php esc_html_e( 'Show the settings popup to customize fields (show/ hide / rearrange).', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Default settings', 'woo-smart-compare' ); ?></th>
-											<td>
-												<label><input type="checkbox" name="woosc_settings[default_settings][]" value="hide_similarities" <?php echo esc_attr( in_array( 'hide_similarities', self::get_setting( 'default_settings', [] ) ) ? 'checked' : '' ); ?>/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Link to individual product', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[link]">
+                                                    <option value="yes" <?php selected( $link, 'yes' ); ?>><?php esc_html_e( 'Yes, open in the same tab', 'woo-smart-compare' ); ?></option>
+                                                    <option value="yes_blank" <?php selected( $link, 'yes_blank' ); ?>><?php esc_html_e( 'Yes, open in the new tab', 'woo-smart-compare' ); ?></option>
+                                                    <option value="yes_popup" <?php selected( $link, 'yes_popup' ); ?>><?php esc_html_e( 'Yes, open quick view popup', 'woo-smart-compare' ); ?></option>
+                                                    <option value="no" <?php selected( $link, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
+                                                </select> <span class="description">If you choose "Open quick view popup", please install <a href="<?php echo esc_url( admin_url( 'plugin-install.php?tab=plugin-information&plugin=woo-smart-quick-view&TB_iframe=true&width=800&height=550' ) ); ?>" class="thickbox" title="WPC Smart Quick View">WPC Smart Quick View</a> to make it work.</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( '"Settings" button', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[table_settings]">
+                                                    <option value="yes" <?php selected( $table_settings, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
+                                                    <option value="no" <?php selected( $table_settings, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                                <span class="description"><?php esc_html_e( 'Show the settings popup to customize fields (show/ hide / rearrange).', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Default settings', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <label><input type="checkbox" name="woosc_settings[default_settings][]" value="hide_similarities" <?php echo esc_attr( in_array( 'hide_similarities', self::get_setting( 'default_settings', [] ) ) ? 'checked' : '' ); ?>/>
 													<?php esc_html_e( 'Hide similarities', 'woo-smart-compare' ); ?>
-												</label><br/>
-												<label><input type="checkbox" name="woosc_settings[default_settings][]" value="highlight_differences" <?php echo esc_attr( in_array( 'highlight_differences', self::get_setting( 'default_settings', [] ) ) ? 'checked' : '' ); ?>/>
+                                                </label><br/>
+                                                <label><input type="checkbox" name="woosc_settings[default_settings][]" value="highlight_differences" <?php echo esc_attr( in_array( 'highlight_differences', self::get_setting( 'default_settings', [] ) ) ? 'checked' : '' ); ?>/>
 													<?php esc_html_e( 'Highlight differences', 'woo-smart-compare' ); ?>
-												</label><br/>
-												<span class="description"><?php esc_html_e( 'Check the settings that you want to enable by default.', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( '"Remove" button', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[remove]">
-													<option value="yes" <?php selected( $remove, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
-													<option value="no" <?php selected( $remove, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
-												</select>
-												<span class="description"><?php esc_html_e( 'Show remove button beside product name.', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Freeze first column', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[freeze_column]">
-													<option value="yes" <?php selected( $freeze_column, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
-													<option value="no" <?php selected( $freeze_column, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
-												</select>
-												<span class="description"><?php esc_html_e( 'Freeze the first column (fields and attributes title) when scrolling horizontally.', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Freeze first row', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[freeze_row]">
-													<option value="yes" <?php selected( $freeze_row, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
-													<option value="no" <?php selected( $freeze_row, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
-												</select>
-												<span class="description"><?php esc_html_e( 'Freeze the first row (product name) when scrolling vertically.', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Use perfect-scrollbar', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[perfect_scrollbar]">
-													<option value="yes" <?php selected( $perfect_scrollbar, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
-													<option value="no" <?php selected( $perfect_scrollbar, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
-												</select>
-												<span class="description"><?php printf( esc_html__( 'Read more about %s', 'woo-smart-compare' ), '<a href="https://github.com/mdbootstrap/perfect-scrollbar" target="_blank">perfect-scrollbar</a>' ); ?>.</span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Close button', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[close_button]">
-													<option value="yes" <?php selected( $close_button, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
-													<option value="no" <?php selected( $close_button, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
-												</select>
-												<span class="description"><?php esc_html_e( 'Enable the close button at top-right conner of comparison table?', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr class="heading">
-											<th>
+                                                </label><br/>
+                                                <span class="description"><?php esc_html_e( 'Check the settings that you want to enable by default.', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( '"Remove" button', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[remove]">
+                                                    <option value="yes" <?php selected( $remove, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
+                                                    <option value="no" <?php selected( $remove, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                                <span class="description"><?php esc_html_e( 'Show remove button beside product name.', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Freeze first column', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[freeze_column]">
+                                                    <option value="yes" <?php selected( $freeze_column, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
+                                                    <option value="no" <?php selected( $freeze_column, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                                <span class="description"><?php esc_html_e( 'Freeze the first column (fields and attributes title) when scrolling horizontally.', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Freeze first row', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[freeze_row]">
+                                                    <option value="yes" <?php selected( $freeze_row, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
+                                                    <option value="no" <?php selected( $freeze_row, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                                <span class="description"><?php esc_html_e( 'Freeze the first row (product name) when scrolling vertically.', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Use perfect-scrollbar', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[perfect_scrollbar]">
+                                                    <option value="yes" <?php selected( $perfect_scrollbar, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
+                                                    <option value="no" <?php selected( $perfect_scrollbar, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                                <span class="description"><?php printf( esc_html__( 'Read more about %s', 'woo-smart-compare' ), '<a href="https://github.com/mdbootstrap/perfect-scrollbar" target="_blank">perfect-scrollbar</a>' ); ?>.</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Close button', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[close_button]">
+                                                    <option value="yes" <?php selected( $close_button, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
+                                                    <option value="no" <?php selected( $close_button, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                                <span class="description"><?php esc_html_e( 'Enable the close button at top-right conner of comparison table?', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr class="heading">
+                                            <th>
 												<?php esc_html_e( 'Comparison bar', 'woo-smart-compare' ); ?>
-											</th>
-											<td></td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Open immediately', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="checkbox" name="woosc_settings[open_bar_immediately]" value="yes" <?php echo esc_attr( self::get_setting( 'open_bar_immediately', 'no' ) === 'yes' ? 'checked' : '' ); ?>/>
-												<span class="description"><?php esc_html_e( 'Check it if you want to open the comparison bar immediately on page loaded.', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Bubble', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[bar_bubble]">
-													<option value="yes" <?php selected( $bar_bubble, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
-													<option value="no" <?php selected( $bar_bubble, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
-												</select>
-												<span class="description"><?php esc_html_e( 'Use the bubble instead of a fully comparison bar.', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( '"Print" button', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[bar_print]">
-													<option value="yes" <?php selected( $bar_print, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
-													<option value="no" <?php selected( $bar_print, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
-												</select>
-												<span class="description"><?php esc_html_e( 'Show the print button.', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( '"Share" button', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[bar_share]">
-													<option value="yes" <?php selected( $bar_share, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
-													<option value="no" <?php selected( $bar_share, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
-												</select>
-												<span class="description"><?php esc_html_e( 'Show the share button.', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( '"Add more" button', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[bar_add]">
-													<option value="yes" <?php selected( $bar_add, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
-													<option value="no" <?php selected( $bar_add, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
-												</select>
-												<span class="description"><?php esc_html_e( 'Add the button to search product and add to compare list immediately.', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( '"Add more" count', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="number" min="1" max="100" name="woosc_settings[search_count]" value="<?php echo self::get_setting( 'search_count', 10 ); ?>"/>
-												<span class="description"><?php esc_html_e( 'The result count of search function when clicking on "Add more" button.', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( '"Remove all" button', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[bar_remove]">
-													<option value="yes" <?php selected( $bar_remove, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
-													<option value="no" <?php selected( $bar_remove, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
-												</select>
-												<span class="description"><?php esc_html_e( 'Add the button to remove all products from compare immediately.', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Background color', 'woo-smart-compare' ); ?></th>
-											<td>
+                                            </th>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Open immediately', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="checkbox" name="woosc_settings[open_bar_immediately]" value="yes" <?php echo esc_attr( self::get_setting( 'open_bar_immediately', 'no' ) === 'yes' ? 'checked' : '' ); ?>/>
+                                                <span class="description"><?php esc_html_e( 'Check it if you want to open the comparison bar immediately on page loaded.', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Bubble', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[bar_bubble]">
+                                                    <option value="yes" <?php selected( $bar_bubble, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
+                                                    <option value="no" <?php selected( $bar_bubble, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                                <span class="description"><?php esc_html_e( 'Use the bubble instead of a fully comparison bar.', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( '"Print" button', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[bar_print]">
+                                                    <option value="yes" <?php selected( $bar_print, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
+                                                    <option value="no" <?php selected( $bar_print, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                                <span class="description"><?php esc_html_e( 'Show the print button.', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( '"Share" button', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[bar_share]">
+                                                    <option value="yes" <?php selected( $bar_share, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
+                                                    <option value="no" <?php selected( $bar_share, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                                <span class="description"><?php esc_html_e( 'Show the share button.', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( '"Add more" button', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[bar_add]">
+                                                    <option value="yes" <?php selected( $bar_add, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
+                                                    <option value="no" <?php selected( $bar_add, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                                <span class="description"><?php esc_html_e( 'Add the button to search product and add to compare list immediately.', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( '"Add more" count', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="number" min="1" max="100" name="woosc_settings[search_count]" value="<?php echo self::get_setting( 'search_count', 10 ); ?>"/>
+                                                <span class="description"><?php esc_html_e( 'The result count of search function when clicking on "Add more" button.', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( '"Remove all" button', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[bar_remove]">
+                                                    <option value="yes" <?php selected( $bar_remove, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
+                                                    <option value="no" <?php selected( $bar_remove, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                                <span class="description"><?php esc_html_e( 'Add the button to remove all products from compare immediately.', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Background color', 'woo-smart-compare' ); ?></th>
+                                            <td>
 												<?php $bar_bg_color_default = apply_filters( 'woosc_bar_bg_color_default', '#292a30' ); ?>
-												<input type="text" class="woosc_color_picker" name="woosc_settings[bar_bg_color]" value="<?php echo self::get_setting( 'bar_bg_color', $bar_bg_color_default ); ?>"/>
-												<span class="description"><?php printf( esc_html__( 'Choose the background color for the comparison bar, default %s', 'woo-smart-compare' ), '<code>' . $bar_bg_color_default . '</code>' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Button color', 'woo-smart-compare' ); ?></th>
-											<td>
+                                                <input type="text" class="woosc_color_picker" name="woosc_settings[bar_bg_color]" value="<?php echo self::get_setting( 'bar_bg_color', $bar_bg_color_default ); ?>"/>
+                                                <span class="description"><?php printf( esc_html__( 'Choose the background color for the comparison bar, default %s', 'woo-smart-compare' ), '<code>' . $bar_bg_color_default . '</code>' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Button color', 'woo-smart-compare' ); ?></th>
+                                            <td>
 												<?php $bar_btn_color_default = apply_filters( 'woosc_bar_btn_color_default', '#00a0d2' ); ?>
-												<input type="text" class="woosc_color_picker" name="woosc_settings[bar_btn_color]" value="<?php echo self::get_setting( 'bar_btn_color', $bar_btn_color_default ); ?>"/>
-												<span class="description"><?php printf( esc_html__( 'Choose the color for the button on comparison bar, default %s', 'woo-smart-compare' ), '<code>' . $bar_btn_color_default . '</code>' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Position', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[bar_pos]">
-													<option value="bottom" <?php selected( $bar_pos, 'bottom' ); ?>><?php esc_html_e( 'Bottom', 'woo-smart-compare' ); ?></option>
-													<option value="top" <?php selected( $bar_pos, 'top' ); ?>><?php esc_html_e( 'Top', 'woo-smart-compare' ); ?></option>
-												</select>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Align', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[bar_align]">
-													<option value="right" <?php selected( $bar_align, 'right' ); ?>><?php esc_html_e( 'Right', 'woo-smart-compare' ); ?></option>
-													<option value="left" <?php selected( $bar_align, 'left' ); ?>><?php esc_html_e( 'Left', 'woo-smart-compare' ); ?></option>
-												</select>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Click outside to hide', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[click_outside]">
-													<option value="yes" <?php selected( $click_outside, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
-													<option value="yes_empty" <?php selected( $click_outside, 'yes_empty' ); ?>><?php esc_html_e( 'Yes if empty', 'woo-smart-compare' ); ?></option>
-													<option value="no" <?php selected( $click_outside, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
-												</select>
-											</td>
-										</tr>
-										<tr class="heading">
-											<th>
+                                                <input type="text" class="woosc_color_picker" name="woosc_settings[bar_btn_color]" value="<?php echo self::get_setting( 'bar_btn_color', $bar_btn_color_default ); ?>"/>
+                                                <span class="description"><?php printf( esc_html__( 'Choose the color for the button on comparison bar, default %s', 'woo-smart-compare' ), '<code>' . $bar_btn_color_default . '</code>' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Position', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[bar_pos]">
+                                                    <option value="bottom" <?php selected( $bar_pos, 'bottom' ); ?>><?php esc_html_e( 'Bottom', 'woo-smart-compare' ); ?></option>
+                                                    <option value="top" <?php selected( $bar_pos, 'top' ); ?>><?php esc_html_e( 'Top', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Align', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[bar_align]">
+                                                    <option value="right" <?php selected( $bar_align, 'right' ); ?>><?php esc_html_e( 'Right', 'woo-smart-compare' ); ?></option>
+                                                    <option value="left" <?php selected( $bar_align, 'left' ); ?>><?php esc_html_e( 'Left', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Click outside to hide', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[click_outside]">
+                                                    <option value="yes" <?php selected( $click_outside, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
+                                                    <option value="yes_empty" <?php selected( $click_outside, 'yes_empty' ); ?>><?php esc_html_e( 'Yes if empty', 'woo-smart-compare' ); ?></option>
+                                                    <option value="no" <?php selected( $click_outside, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr class="heading">
+                                            <th>
 												<?php esc_html_e( 'Quick comparison table', 'woo-smart-compare' ); ?>
-											</th>
-											<td></td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Enable', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[quick_table_enable]">
-													<option value="yes" <?php selected( $quick_table_enable, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
-													<option value="no" <?php selected( $quick_table_enable, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
-												</select> <span class="description">Enable this to display the quick comparison table with related products on single product pages. You can customize the list of related products using our <a href="<?php echo esc_url( admin_url( 'plugin-install.php?tab=plugin-information&plugin=wpc-custom-related-products&TB_iframe=true&width=800&height=550' ) ); ?>" class="thickbox" title="WPC Custom Related Products">WPC Custom Related Products</a> plugin.</span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Position', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[quick_table_position]">
-													<option value="above_related" <?php selected( $quick_table_position, 'above_related' ); ?>><?php esc_html_e( 'Above related', 'woo-smart-compare' ); ?></option>
-													<option value="under_related" <?php selected( $quick_table_position, 'under_related' ); ?>><?php esc_html_e( 'Under related', 'woo-smart-compare' ); ?></option>
-													<option value="replace_related" <?php selected( $quick_table_position, 'replace_related' ); ?>><?php esc_html_e( 'Replace related', 'woo-smart-compare' ); ?></option>
-												</select>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Label column', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[quick_table_label]">
-													<option value="yes" <?php selected( $quick_table_label, 'yes' ); ?>><?php esc_html_e( 'Show', 'woo-smart-compare' ); ?></option>
-													<option value="no" <?php selected( $quick_table_label, 'no' ); ?>><?php esc_html_e( 'Hide', 'woo-smart-compare' ); ?></option>
-												</select>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Fields', 'woo-smart-compare' ); ?></th>
-											<td>
-												<p class="description"><?php esc_html_e( 'Choose fields that you want to show on the comparison table. You also can drag/drop to rearrange these fields.', 'woo-smart-compare' ); ?></p>
-												<div class="woosc-fields-wrapper">
-													<div class="woosc-fields">
+                                            </th>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Enable', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[quick_table_enable]">
+                                                    <option value="yes" <?php selected( $quick_table_enable, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
+                                                    <option value="no" <?php selected( $quick_table_enable, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
+                                                </select> <span class="description">Enable this to display the quick comparison table with related products on single product pages. You can customize the list of related products using our <a href="<?php echo esc_url( admin_url( 'plugin-install.php?tab=plugin-information&plugin=wpc-custom-related-products&TB_iframe=true&width=800&height=550' ) ); ?>" class="thickbox" title="WPC Custom Related Products">WPC Custom Related Products</a> plugin.</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Position', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[quick_table_position]">
+                                                    <option value="above_related" <?php selected( $quick_table_position, 'above_related' ); ?>><?php esc_html_e( 'Above related', 'woo-smart-compare' ); ?></option>
+                                                    <option value="under_related" <?php selected( $quick_table_position, 'under_related' ); ?>><?php esc_html_e( 'Under related', 'woo-smart-compare' ); ?></option>
+                                                    <option value="replace_related" <?php selected( $quick_table_position, 'replace_related' ); ?>><?php esc_html_e( 'Replace related', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Label column', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[quick_table_label]">
+                                                    <option value="yes" <?php selected( $quick_table_label, 'yes' ); ?>><?php esc_html_e( 'Show', 'woo-smart-compare' ); ?></option>
+                                                    <option value="no" <?php selected( $quick_table_label, 'no' ); ?>><?php esc_html_e( 'Hide', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Fields', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <p class="description"><?php esc_html_e( 'Choose fields that you want to show on the comparison table. You also can drag/drop to rearrange these fields.', 'woo-smart-compare' ); ?></p>
+                                                <div class="woosc-fields-wrapper">
+                                                    <div class="woosc-fields">
 														<?php
 														$saved_fields6 = self::get_fields( 'quick_table' );
 
@@ -1127,9 +1127,9 @@ if ( ! function_exists( 'woosc_init' ) ) {
 															echo '</div>';
 														}
 														?>
-													</div>
-													<div class="woosc-fields-more">
-														<select class="woosc-field-types">
+                                                    </div>
+                                                    <div class="woosc-fields-more">
+                                                        <select class="woosc-field-types">
 															<?php
 															// default fields
 															if ( ! empty( self::$fields ) ) {
@@ -1154,30 +1154,30 @@ if ( ! function_exists( 'woosc_init' ) ) {
 																echo '</optgroup>';
 															}
 															?>
-															<optgroup label="<?php esc_attr_e( 'Custom', 'woo-smart-compare' ); ?>">
-																<option value="custom_field" data-type="custom_field" disabled><?php esc_html_e( 'Custom field', 'woo-smart-compare' ); ?></option>
-																<option value="custom_attribute" data-type="custom_attribute" disabled><?php esc_html_e( 'Custom attribute', 'woo-smart-compare' ); ?></option>
-																<option value="shortcode" data-type="shortcode"><?php esc_html_e( 'Custom text/shortcode', 'woo-smart-compare' ); ?></option>
-															</optgroup>
-														</select>
-														<button type="button" class="button woosc-field-add" data-setting="quick_fields6"><?php esc_html_e( '+ Add', 'woo-smart-compare' ); ?></button>
-													</div>
-													<p class="description" style="color: #c9356e">
-														* Adding attribute/custom-attribute/custom-field only available on Premium Version. Click
-														<a href="https://wpclever.net/downloads/smart-compare?utm_source=pro&utm_medium=woosc&utm_campaign=wporg" target="_blank">here</a> to buy, just $29!
-													</p>
-												</div>
-											</td>
-										</tr>
-										<tr class="heading">
-											<th>
+                                                            <optgroup label="<?php esc_attr_e( 'Custom', 'woo-smart-compare' ); ?>">
+                                                                <option value="custom_field" data-type="custom_field" disabled><?php esc_html_e( 'Custom field', 'woo-smart-compare' ); ?></option>
+                                                                <option value="custom_attribute" data-type="custom_attribute" disabled><?php esc_html_e( 'Custom attribute', 'woo-smart-compare' ); ?></option>
+                                                                <option value="shortcode" data-type="shortcode"><?php esc_html_e( 'Custom text/shortcode', 'woo-smart-compare' ); ?></option>
+                                                            </optgroup>
+                                                        </select>
+                                                        <button type="button" class="button woosc-field-add" data-setting="quick_fields6"><?php esc_html_e( '+ Add', 'woo-smart-compare' ); ?></button>
+                                                    </div>
+                                                    <p class="description" style="color: #c9356e">
+                                                        * Adding attribute/custom-attribute/custom-field only available on Premium Version. Click
+                                                        <a href="https://wpclever.net/downloads/smart-compare?utm_source=pro&utm_medium=woosc&utm_campaign=wporg" target="_blank">here</a> to buy, just $29!
+                                                    </p>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr class="heading">
+                                            <th>
 												<?php esc_html_e( 'Menu', 'woo-smart-compare' ); ?>
-											</th>
-											<td></td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Menu(s)', 'woo-smart-compare' ); ?></th>
-											<td>
+                                            </th>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Menu(s)', 'woo-smart-compare' ); ?></th>
+                                            <td>
 												<?php
 												$nav_args  = [
 													'hide_empty' => false,
@@ -1195,431 +1195,410 @@ if ( ! function_exists( 'woosc_init' ) ) {
 													echo '<p>' . esc_html__( 'Haven\'t any menu yet. Please go to Appearance > Menus to create one.', 'woo-smart-compare' ) . '</p>';
 												}
 												?>
-												<span class="description"><?php esc_html_e( 'Choose the menu(s) you want to add the "compare menu" at the end.', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Action', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[menu_action]">
-													<option value="open_page" <?php selected( $menu_action, 'open_page' ); ?>><?php esc_html_e( 'Open comparison page', 'woo-smart-compare' ); ?></option>
-													<option value="open_popup" <?php selected( $menu_action, 'open_popup' ); ?>><?php esc_html_e( 'Open comparison table', 'woo-smart-compare' ); ?></option>
-													<option value="open_sidebar" <?php selected( $menu_action, 'open_sidebar' ); ?>><?php esc_html_e( 'Open comparison sidebar', 'woo-smart-compare' ); ?></option>
-												</select>
-												<span class="description"><?php esc_html_e( 'Action when clicking on the "compare menu".', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Add Comparison page to My Account', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[page_myaccount]">
-													<option value="yes" <?php selected( $page_myaccount, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
-													<option value="no" <?php selected( $page_myaccount, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
-												</select>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Custom menu', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_settings[open_button]" value="<?php echo self::get_setting( 'open_button', '' ); ?>" placeholder="<?php esc_html_e( 'button class or id', 'woo-smart-compare' ); ?>"/>
-												<span class="description"><?php printf( esc_html__( 'Example %s or %s', 'woo-smart-compare' ), '<code>.open-compare-btn</code>', '<code>#open-compare-btn</code>' ); ?></span>
-												<p class="description"><?php esc_html_e( 'The class or id of the menu, when clicking on this menu the comparison page or comparison table will be opened.', 'woo-smart-compare' ); ?></p>
-											</td>
-										</tr>
-										<tr>
-											<th scope="row"><?php esc_html_e( 'Custom menu action', 'woo-smart-compare' ); ?></th>
-											<td>
-												<select name="woosc_settings[open_button_action]">
-													<option value="open_page" <?php selected( $open_button_action, 'open_page' ); ?>><?php esc_html_e( 'Open comparison page', 'woo-smart-compare' ); ?></option>
-													<option value="open_popup" <?php selected( $open_button_action, 'open_popup' ); ?>><?php esc_html_e( 'Open comparison table', 'woo-smart-compare' ); ?></option>
-													<option value="open_sidebar" <?php selected( $open_button_action, 'open_sidebar' ); ?>><?php esc_html_e( 'Open comparison sidebar', 'woo-smart-compare' ); ?></option>
-												</select>
-												<span class="description"><?php esc_html_e( 'Action when clicking on the "custom menu".', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr class="heading">
-											<th colspan="2"><?php esc_html_e( 'Suggestion', 'woo-smart-compare' ); ?></th>
-										</tr>
-										<tr>
-											<td colspan="2">
-												To display custom engaging real-time messages on any wished positions, please install
-												<a href="https://wordpress.org/plugins/wpc-smart-messages/" target="_blank">WPC Smart Messages for WooCommerce</a> plugin. It's free!
-											</td>
-										</tr>
-										<tr class="submit">
-											<th colspan="2">
+                                                <span class="description"><?php esc_html_e( 'Choose the menu(s) you want to add the "compare menu" at the end.', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Action', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[menu_action]">
+                                                    <option value="open_page" <?php selected( $menu_action, 'open_page' ); ?>><?php esc_html_e( 'Open comparison page', 'woo-smart-compare' ); ?></option>
+                                                    <option value="open_popup" <?php selected( $menu_action, 'open_popup' ); ?>><?php esc_html_e( 'Open comparison table', 'woo-smart-compare' ); ?></option>
+                                                    <option value="open_sidebar" <?php selected( $menu_action, 'open_sidebar' ); ?>><?php esc_html_e( 'Open comparison sidebar', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                                <span class="description"><?php esc_html_e( 'Action when clicking on the "compare menu".', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Add Comparison page to My Account', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[page_myaccount]">
+                                                    <option value="yes" <?php selected( $page_myaccount, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
+                                                    <option value="no" <?php selected( $page_myaccount, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Custom menu', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_settings[open_button]" value="<?php echo self::get_setting( 'open_button', '' ); ?>" placeholder="<?php esc_html_e( 'button class or id', 'woo-smart-compare' ); ?>"/>
+                                                <span class="description"><?php printf( esc_html__( 'Example %s or %s', 'woo-smart-compare' ), '<code>.open-compare-btn</code>', '<code>#open-compare-btn</code>' ); ?></span>
+                                                <p class="description"><?php esc_html_e( 'The class or id of the menu, when clicking on this menu the comparison page or comparison table will be opened.', 'woo-smart-compare' ); ?></p>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Custom menu action', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[open_button_action]">
+                                                    <option value="open_page" <?php selected( $open_button_action, 'open_page' ); ?>><?php esc_html_e( 'Open comparison page', 'woo-smart-compare' ); ?></option>
+                                                    <option value="open_popup" <?php selected( $open_button_action, 'open_popup' ); ?>><?php esc_html_e( 'Open comparison table', 'woo-smart-compare' ); ?></option>
+                                                    <option value="open_sidebar" <?php selected( $open_button_action, 'open_sidebar' ); ?>><?php esc_html_e( 'Open comparison sidebar', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                                <span class="description"><?php esc_html_e( 'Action when clicking on the "custom menu".', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr class="heading">
+                                            <th colspan="2"><?php esc_html_e( 'Suggestion', 'woo-smart-compare' ); ?></th>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2">
+                                                To display custom engaging real-time messages on any wished positions, please install
+                                                <a href="https://wordpress.org/plugins/wpc-smart-messages/" target="_blank">WPC Smart Messages for WooCommerce</a> plugin. It's free!
+                                            </td>
+                                        </tr>
+                                        <tr class="submit">
+                                            <th colspan="2">
 												<?php settings_fields( 'woosc_settings' ); ?><?php submit_button(); ?>
-											</th>
-										</tr>
-									</table>
-								</form>
+                                            </th>
+                                        </tr>
+                                    </table>
+                                </form>
 							<?php } elseif ( $active_tab === 'localization' ) { ?>
-								<form method="post" action="options.php">
-									<table class="form-table">
-										<tr class="heading">
-											<th scope="row"><?php esc_html_e( 'General', 'woo-smart-compare' ); ?></th>
-											<td>
+                                <form method="post" action="options.php">
+                                    <table class="form-table">
+                                        <tr class="heading">
+                                            <th scope="row"><?php esc_html_e( 'General', 'woo-smart-compare' ); ?></th>
+                                            <td>
 												<?php esc_html_e( 'Leave blank to use the default text and its equivalent translation in multiple languages.', 'woo-smart-compare' ); ?>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Limit notice', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[limit]" value="<?php echo esc_attr( self::localization( 'limit' ) ); ?>" placeholder="<?php esc_attr_e( 'You can add a maximum of {limit} products to the comparison table.', 'woo-smart-compare' ); ?>"/>
-												<span class="description"><?php esc_html_e( 'The notice when reaching the limit. Use {limit} to show the number.', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr class="heading">
-											<th scope="row"><?php esc_html_e( 'Message', 'woo-smart-compare' ); ?></th>
-											<td></td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Added', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[message_added]" value="<?php echo esc_attr( self::localization( 'message_added' ) ); ?>" placeholder="<?php esc_attr_e( '{name} has been added to Compare list.', 'woo-smart-compare' ); ?>"/>
-												<span class="description"><?php esc_html_e( 'Use {name} for product name.', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Removed', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[message_removed]" value="<?php echo esc_attr( self::localization( 'message_removed' ) ); ?>" placeholder="<?php esc_attr_e( '{name} has been removed from the Compare list.', 'woo-smart-compare' ); ?>"/>
-												<span class="description"><?php esc_html_e( 'Use {name} for product name.', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Exists', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[message_exists]" value="<?php echo esc_attr( self::localization( 'message_exists' ) ); ?>" placeholder="<?php esc_attr_e( '{name} is already in the Compare list.', 'woo-smart-compare' ); ?>"/>
-												<span class="description"><?php esc_html_e( 'Use {name} for product name.', 'woo-smart-compare' ); ?></span>
-											</td>
-										</tr>
-										<tr class="heading">
-											<th scope="row"><?php esc_html_e( 'Compare button', 'woo-smart-compare' ); ?></th>
-											<td></td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Button text', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[button]" value="<?php echo esc_attr( self::localization( 'button' ) ); ?>" placeholder="<?php esc_attr_e( 'Compare', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Button (added) text', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[button_added]" value="<?php echo esc_attr( self::localization( 'button_added' ) ); ?>" placeholder="<?php esc_attr_e( 'Compare', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr class="heading">
-											<th scope="row"><?php esc_html_e( 'Comparison table', 'woo-smart-compare' ); ?></th>
-											<td></td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Remove', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[table_remove]" value="<?php echo esc_attr( self::localization( 'table_remove' ) ); ?>" placeholder="<?php esc_attr_e( 'remove', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Close', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[table_close]" value="<?php echo esc_attr( self::localization( 'table_close' ) ); ?>" placeholder="<?php esc_attr_e( 'Close', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Empty', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[table_empty]" value="<?php echo esc_attr( self::localization( 'table_empty' ) ); ?>" placeholder="<?php esc_attr_e( 'No product is added to the comparison table.', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Settings', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[table_settings]" value="<?php echo esc_attr( self::localization( 'table_settings' ) ); ?>" placeholder="<?php esc_attr_e( 'Settings', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Hide similarities', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[hide_similarities]" value="<?php echo esc_attr( self::localization( 'hide_similarities' ) ); ?>" placeholder="<?php esc_attr_e( 'Hide similarities', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Highlight differences', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[highlight_differences]" value="<?php echo esc_attr( self::localization( 'highlight_differences' ) ); ?>" placeholder="<?php esc_attr_e( 'Highlight differences', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Select fields description', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[bar_select_fields_desc]" value="<?php echo esc_attr( self::localization( 'bar_select_fields_desc' ) ); ?>" placeholder="<?php esc_attr_e( 'Select the fields to be shown. Others will be hidden. Drag and drop to rearrange the order.', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr class="heading">
-											<th scope="row"><?php esc_html_e( 'Comparison sidebar', 'woo-smart-compare' ); ?></th>
-											<td></td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Heading', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[sidebar_heading]" value="<?php echo esc_attr( self::localization( 'sidebar_heading' ) ); ?>" placeholder="<?php esc_attr_e( 'Compare', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Close', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[sidebar_close]" value="<?php echo esc_attr( self::localization( 'sidebar_close' ) ); ?>" placeholder="<?php esc_attr_e( 'Close', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Remove', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[sidebar_remove]" value="<?php echo esc_attr( self::localization( 'sidebar_remove' ) ); ?>" placeholder="<?php esc_attr_e( 'Remove', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Button text', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[sidebar_button]" value="<?php echo esc_attr( self::localization( 'sidebar_button' ) ); ?>" placeholder="<?php esc_attr_e( 'Let\'s Compare!', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Continue shopping', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[sidebar_continue]" value="<?php echo esc_attr( self::localization( 'sidebar_continue' ) ); ?>" placeholder="<?php esc_attr_e( 'Continue shopping', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr class="heading">
-											<th scope="row"><?php esc_html_e( 'Comparison bar', 'woo-smart-compare' ); ?></th>
-											<td></td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Button text', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[bar_button]" value="<?php echo esc_attr( self::localization( 'bar_button' ) ); ?>" placeholder="<?php esc_attr_e( 'Compare', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Add product', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[bar_add]" value="<?php echo esc_attr( self::localization( 'bar_add' ) ); ?>" placeholder="<?php esc_attr_e( 'Add product', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Search placeholder', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[bar_search_placeholder]" value="<?php echo esc_attr( self::localization( 'bar_search_placeholder' ) ); ?>" placeholder="<?php esc_attr_e( 'Type any keyword to search...', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'No results', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[bar_search_no_results]" value="<?php echo esc_attr( self::localization( 'bar_search_no_results' ) ); ?>" placeholder="<?php esc_attr_e( 'No results found for "%s"', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Remove', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[bar_remove]" value="<?php echo esc_attr( self::localization( 'bar_remove' ) ); ?>" placeholder="<?php esc_attr_e( 'Remove', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Remove all', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[bar_remove_all]" value="<?php echo esc_attr( self::localization( 'bar_remove_all' ) ); ?>" placeholder="<?php esc_attr_e( 'Remove all', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Remove all confirmation', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[bar_remove_all_confirmation]" value="<?php echo esc_attr( self::localization( 'bar_remove_all_confirmation' ) ); ?>" placeholder="<?php esc_attr_e( 'Do you want to remove all products from the compare?', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Print', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[bar_print]" value="<?php echo esc_attr( self::localization( 'bar_print' ) ); ?>" placeholder="<?php esc_attr_e( 'Print', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Share', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[bar_share]" value="<?php echo esc_attr( self::localization( 'bar_share' ) ); ?>" placeholder="<?php esc_attr_e( 'Share', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Share description', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[share_description]" value="<?php echo esc_attr( self::localization( 'share_description' ) ); ?>" placeholder="<?php esc_attr_e( 'Share link was generated! Now you can copy below link to share.', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Share on', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[share_on]" value="<?php echo esc_attr( self::localization( 'share_on' ) ); ?>" placeholder="<?php esc_attr_e( 'Share on:', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Share link was copied', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[share_copied]" value="<?php echo esc_attr( self::localization( 'share_copied' ) ); ?>" placeholder="<?php esc_attr_e( 'Share link %s was copied to clipboard!', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Click outside', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[bar_click_outside]" value="<?php echo esc_attr( self::localization( 'bar_click_outside' ) ); ?>" placeholder="<?php esc_attr_e( 'Click outside to hide the comparison bar', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr class="heading">
-											<th scope="row"><?php esc_html_e( 'Quick comparison table', 'woo-smart-compare' ); ?></th>
-											<td></td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Heading', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[quick_table_heading]" value="<?php echo esc_attr( self::localization( 'quick_table_heading' ) ); ?>" placeholder="<?php esc_attr_e( 'Quick Comparison', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr class="heading">
-											<th scope="row"><?php esc_html_e( 'Fields', 'woo-smart-compare' ); ?></th>
-											<td></td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Name', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[field_name]" value="<?php echo esc_attr( self::localization( 'field_name' ) ); ?>" placeholder="<?php esc_attr_e( 'Name', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Image', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[field_image]" value="<?php echo esc_attr( self::localization( 'field_image' ) ); ?>" placeholder="<?php esc_attr_e( 'Image', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'SKU', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[field_sku]" value="<?php echo esc_attr( self::localization( 'field_sku' ) ); ?>" placeholder="<?php esc_attr_e( 'SKU', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Rating', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[field_rating]" value="<?php echo esc_attr( self::localization( 'field_rating' ) ); ?>" placeholder="<?php esc_attr_e( 'Rating', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Price', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[field_price]" value="<?php echo esc_attr( self::localization( 'field_price' ) ); ?>" placeholder="<?php esc_attr_e( 'Price', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Stock', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[field_stock]" value="<?php echo esc_attr( self::localization( 'field_stock' ) ); ?>" placeholder="<?php esc_attr_e( 'Stock', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Availability', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[field_availability]" value="<?php echo esc_attr( self::localization( 'field_availability' ) ); ?>" placeholder="<?php esc_attr_e( 'Availability', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Add to cart', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[field_add_to_cart]" value="<?php echo esc_attr( self::localization( 'field_add_to_cart' ) ); ?>" placeholder="<?php esc_attr_e( 'Add to cart', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Description', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[field_description]" value="<?php echo esc_attr( self::localization( 'field_description' ) ); ?>" placeholder="<?php esc_attr_e( 'Description', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Content', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[field_content]" value="<?php echo esc_attr( self::localization( 'field_content' ) ); ?>" placeholder="<?php esc_attr_e( 'Content', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Weight', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[field_weight]" value="<?php echo esc_attr( self::localization( 'field_weight' ) ); ?>" placeholder="<?php esc_attr_e( 'Weight', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Dimensions', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[field_dimensions]" value="<?php echo esc_attr( self::localization( 'field_dimensions' ) ); ?>" placeholder="<?php esc_attr_e( 'Dimensions', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Additional information', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[field_additional]" value="<?php echo esc_attr( self::localization( 'field_additional' ) ); ?>" placeholder="<?php esc_attr_e( 'Additional information', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr class="heading">
-											<th scope="row"><?php esc_html_e( 'Menu', 'woo-smart-compare' ); ?></th>
-											<td></td>
-										</tr>
-										<tr>
-											<th><?php esc_html_e( 'Menu item label', 'woo-smart-compare' ); ?></th>
-											<td>
-												<input type="text" class="regular-text" name="woosc_localization[menu]" value="<?php echo esc_attr( self::localization( 'menu' ) ); ?>" placeholder="<?php esc_attr_e( 'Compare', 'woo-smart-compare' ); ?>"/>
-											</td>
-										</tr>
-										<tr class="submit">
-											<th colspan="2">
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Limit notice', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[limit]" value="<?php echo esc_attr( self::localization( 'limit' ) ); ?>" placeholder="<?php esc_attr_e( 'You can add a maximum of {limit} products to the comparison table.', 'woo-smart-compare' ); ?>"/>
+                                                <span class="description"><?php esc_html_e( 'The notice when reaching the limit. Use {limit} to show the number.', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr class="heading">
+                                            <th scope="row"><?php esc_html_e( 'Message', 'woo-smart-compare' ); ?></th>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Added', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[message_added]" value="<?php echo esc_attr( self::localization( 'message_added' ) ); ?>" placeholder="<?php esc_attr_e( '{name} has been added to Compare list.', 'woo-smart-compare' ); ?>"/>
+                                                <span class="description"><?php esc_html_e( 'Use {name} for product name.', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Removed', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[message_removed]" value="<?php echo esc_attr( self::localization( 'message_removed' ) ); ?>" placeholder="<?php esc_attr_e( '{name} has been removed from the Compare list.', 'woo-smart-compare' ); ?>"/>
+                                                <span class="description"><?php esc_html_e( 'Use {name} for product name.', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Exists', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[message_exists]" value="<?php echo esc_attr( self::localization( 'message_exists' ) ); ?>" placeholder="<?php esc_attr_e( '{name} is already in the Compare list.', 'woo-smart-compare' ); ?>"/>
+                                                <span class="description"><?php esc_html_e( 'Use {name} for product name.', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr class="heading">
+                                            <th scope="row"><?php esc_html_e( 'Compare button', 'woo-smart-compare' ); ?></th>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Button text', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[button]" value="<?php echo esc_attr( self::localization( 'button' ) ); ?>" placeholder="<?php esc_attr_e( 'Compare', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Button (added) text', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[button_added]" value="<?php echo esc_attr( self::localization( 'button_added' ) ); ?>" placeholder="<?php esc_attr_e( 'Compare', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr class="heading">
+                                            <th scope="row"><?php esc_html_e( 'Comparison table', 'woo-smart-compare' ); ?></th>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Remove', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[table_remove]" value="<?php echo esc_attr( self::localization( 'table_remove' ) ); ?>" placeholder="<?php esc_attr_e( 'remove', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Close', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[table_close]" value="<?php echo esc_attr( self::localization( 'table_close' ) ); ?>" placeholder="<?php esc_attr_e( 'Close', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Empty', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[table_empty]" value="<?php echo esc_attr( self::localization( 'table_empty' ) ); ?>" placeholder="<?php esc_attr_e( 'No product is added to the comparison table.', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Settings', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[table_settings]" value="<?php echo esc_attr( self::localization( 'table_settings' ) ); ?>" placeholder="<?php esc_attr_e( 'Settings', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Hide similarities', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[hide_similarities]" value="<?php echo esc_attr( self::localization( 'hide_similarities' ) ); ?>" placeholder="<?php esc_attr_e( 'Hide similarities', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Highlight differences', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[highlight_differences]" value="<?php echo esc_attr( self::localization( 'highlight_differences' ) ); ?>" placeholder="<?php esc_attr_e( 'Highlight differences', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Select fields description', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[bar_select_fields_desc]" value="<?php echo esc_attr( self::localization( 'bar_select_fields_desc' ) ); ?>" placeholder="<?php esc_attr_e( 'Select the fields to be shown. Others will be hidden. Drag and drop to rearrange the order.', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr class="heading">
+                                            <th scope="row"><?php esc_html_e( 'Comparison sidebar', 'woo-smart-compare' ); ?></th>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Heading', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[sidebar_heading]" value="<?php echo esc_attr( self::localization( 'sidebar_heading' ) ); ?>" placeholder="<?php esc_attr_e( 'Compare', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Close', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[sidebar_close]" value="<?php echo esc_attr( self::localization( 'sidebar_close' ) ); ?>" placeholder="<?php esc_attr_e( 'Close', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Remove', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[sidebar_remove]" value="<?php echo esc_attr( self::localization( 'sidebar_remove' ) ); ?>" placeholder="<?php esc_attr_e( 'Remove', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Button text', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[sidebar_button]" value="<?php echo esc_attr( self::localization( 'sidebar_button' ) ); ?>" placeholder="<?php esc_attr_e( 'Let\'s Compare!', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Continue shopping', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[sidebar_continue]" value="<?php echo esc_attr( self::localization( 'sidebar_continue' ) ); ?>" placeholder="<?php esc_attr_e( 'Continue shopping', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr class="heading">
+                                            <th scope="row"><?php esc_html_e( 'Comparison bar', 'woo-smart-compare' ); ?></th>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Button text', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[bar_button]" value="<?php echo esc_attr( self::localization( 'bar_button' ) ); ?>" placeholder="<?php esc_attr_e( 'Compare', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Add product', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[bar_add]" value="<?php echo esc_attr( self::localization( 'bar_add' ) ); ?>" placeholder="<?php esc_attr_e( 'Add product', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Search placeholder', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[bar_search_placeholder]" value="<?php echo esc_attr( self::localization( 'bar_search_placeholder' ) ); ?>" placeholder="<?php esc_attr_e( 'Type any keyword to search...', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'No results', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[bar_search_no_results]" value="<?php echo esc_attr( self::localization( 'bar_search_no_results' ) ); ?>" placeholder="<?php esc_attr_e( 'No results found for "%s"', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Remove', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[bar_remove]" value="<?php echo esc_attr( self::localization( 'bar_remove' ) ); ?>" placeholder="<?php esc_attr_e( 'Remove', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Remove all', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[bar_remove_all]" value="<?php echo esc_attr( self::localization( 'bar_remove_all' ) ); ?>" placeholder="<?php esc_attr_e( 'Remove all', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Remove all confirmation', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[bar_remove_all_confirmation]" value="<?php echo esc_attr( self::localization( 'bar_remove_all_confirmation' ) ); ?>" placeholder="<?php esc_attr_e( 'Do you want to remove all products from the compare?', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Print', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[bar_print]" value="<?php echo esc_attr( self::localization( 'bar_print' ) ); ?>" placeholder="<?php esc_attr_e( 'Print', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Share', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[bar_share]" value="<?php echo esc_attr( self::localization( 'bar_share' ) ); ?>" placeholder="<?php esc_attr_e( 'Share', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Share description', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[share_description]" value="<?php echo esc_attr( self::localization( 'share_description' ) ); ?>" placeholder="<?php esc_attr_e( 'Share link was generated! Now you can copy below link to share.', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Share on', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[share_on]" value="<?php echo esc_attr( self::localization( 'share_on' ) ); ?>" placeholder="<?php esc_attr_e( 'Share on:', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Share link was copied', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[share_copied]" value="<?php echo esc_attr( self::localization( 'share_copied' ) ); ?>" placeholder="<?php esc_attr_e( 'Share link %s was copied to clipboard!', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Click outside', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[bar_click_outside]" value="<?php echo esc_attr( self::localization( 'bar_click_outside' ) ); ?>" placeholder="<?php esc_attr_e( 'Click outside to hide the comparison bar', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr class="heading">
+                                            <th scope="row"><?php esc_html_e( 'Quick comparison table', 'woo-smart-compare' ); ?></th>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Heading', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[quick_table_heading]" value="<?php echo esc_attr( self::localization( 'quick_table_heading' ) ); ?>" placeholder="<?php esc_attr_e( 'Quick Comparison', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr class="heading">
+                                            <th scope="row"><?php esc_html_e( 'Fields', 'woo-smart-compare' ); ?></th>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Name', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[field_name]" value="<?php echo esc_attr( self::localization( 'field_name' ) ); ?>" placeholder="<?php esc_attr_e( 'Name', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Image', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[field_image]" value="<?php echo esc_attr( self::localization( 'field_image' ) ); ?>" placeholder="<?php esc_attr_e( 'Image', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'SKU', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[field_sku]" value="<?php echo esc_attr( self::localization( 'field_sku' ) ); ?>" placeholder="<?php esc_attr_e( 'SKU', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Rating', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[field_rating]" value="<?php echo esc_attr( self::localization( 'field_rating' ) ); ?>" placeholder="<?php esc_attr_e( 'Rating', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Price', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[field_price]" value="<?php echo esc_attr( self::localization( 'field_price' ) ); ?>" placeholder="<?php esc_attr_e( 'Price', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Stock', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[field_stock]" value="<?php echo esc_attr( self::localization( 'field_stock' ) ); ?>" placeholder="<?php esc_attr_e( 'Stock', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Availability', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[field_availability]" value="<?php echo esc_attr( self::localization( 'field_availability' ) ); ?>" placeholder="<?php esc_attr_e( 'Availability', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Add to cart', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[field_add_to_cart]" value="<?php echo esc_attr( self::localization( 'field_add_to_cart' ) ); ?>" placeholder="<?php esc_attr_e( 'Add to cart', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Description', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[field_description]" value="<?php echo esc_attr( self::localization( 'field_description' ) ); ?>" placeholder="<?php esc_attr_e( 'Description', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Content', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[field_content]" value="<?php echo esc_attr( self::localization( 'field_content' ) ); ?>" placeholder="<?php esc_attr_e( 'Content', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Weight', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[field_weight]" value="<?php echo esc_attr( self::localization( 'field_weight' ) ); ?>" placeholder="<?php esc_attr_e( 'Weight', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Dimensions', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[field_dimensions]" value="<?php echo esc_attr( self::localization( 'field_dimensions' ) ); ?>" placeholder="<?php esc_attr_e( 'Dimensions', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Additional information', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[field_additional]" value="<?php echo esc_attr( self::localization( 'field_additional' ) ); ?>" placeholder="<?php esc_attr_e( 'Additional information', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr class="heading">
+                                            <th scope="row"><?php esc_html_e( 'Menu', 'woo-smart-compare' ); ?></th>
+                                            <td></td>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Menu item label', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[menu]" value="<?php echo esc_attr( self::localization( 'menu' ) ); ?>" placeholder="<?php esc_attr_e( 'Compare', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr class="submit">
+                                            <th colspan="2">
 												<?php settings_fields( 'woosc_localization' ); ?><?php submit_button(); ?>
-											</th>
-										</tr>
-									</table>
-								</form>
+                                            </th>
+                                        </tr>
+                                    </table>
+                                </form>
 							<?php } elseif ( $active_tab === 'premium' ) { ?>
-								<div class="wpclever_settings_page_content_text">
-									<p>Get the Premium Version just $29!
-										<a href="https://wpclever.net/downloads/smart-compare?utm_source=pro&utm_medium=woosc&utm_campaign=wporg" target="_blank">https://wpclever.net/downloads/smart-compare</a>
-									</p>
-									<p><strong>Extra features for Premium Version:</strong></p>
-									<ul style="margin-bottom: 0">
-										<li>- Support customization of all attributes.</li>
-										<li>- Support customization of all product fields, custom fields.</li>
-										<li>- Free support of compare button’s adjustment to customers’ theme design.
-										</li>
-										<li>- Get the lifetime update & premium support.</li>
-									</ul>
-								</div>
+                                <div class="wpclever_settings_page_content_text">
+                                    <p>Get the Premium Version just $29!
+                                        <a href="https://wpclever.net/downloads/smart-compare?utm_source=pro&utm_medium=woosc&utm_campaign=wporg" target="_blank">https://wpclever.net/downloads/smart-compare</a>
+                                    </p>
+                                    <p><strong>Extra features for Premium Version:</strong></p>
+                                    <ul style="margin-bottom: 0">
+                                        <li>- Support customization of all attributes.</li>
+                                        <li>- Support customization of all product fields, custom fields.</li>
+                                        <li>- Free support of compare button’s adjustment to customers’ theme design.
+                                        </li>
+                                        <li>- Get the lifetime update & premium support.</li>
+                                    </ul>
+                                </div>
 							<?php } ?>
-						</div>
-					</div>
+                        </div>
+                    </div>
 					<?php
-				}
-
-				function load_data() {
-					check_ajax_referer( 'woosc-security', 'nonce' );
-
-					$data = [];
-
-					if ( isset( $_REQUEST['get_data'] ) && ( sanitize_key( $_REQUEST['get_data'] ) === 'bar' ) ) {
-						$data['bar'] = self::get_bar();
-					}
-
-					if ( isset( $_REQUEST['get_data'] ) && ( sanitize_key( $_REQUEST['get_data'] ) === 'table' ) ) {
-						$data['bar']   = self::get_bar();
-						$data['table'] = self::get_table( true, null, 'table' );
-					}
-
-					if ( isset( $_REQUEST['get_data'] ) && ( sanitize_key( $_REQUEST['get_data'] ) === 'sidebar' ) ) {
-						$data['sidebar'] = self::get_sidebar();
-					}
-
-					wp_send_json( $data );
 				}
 
 				function get_bar() {
@@ -2012,7 +1991,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					return '';
 				}
 
-				function search() {
+				function ajax_search() {
 					check_ajax_referer( 'woosc-security', 'nonce' );
 
 					$keyword  = sanitize_text_field( $_POST['keyword'] );
@@ -2086,6 +2065,71 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					}
 
 					wp_die();
+				}
+
+				function ajax_share() {
+					check_ajax_referer( 'woosc-security', 'nonce' );
+
+					$products = '';
+					$cookie   = 'woosc_products_' . md5( 'woosc' . get_current_user_id() );
+
+					if ( isset( $_COOKIE[ $cookie ] ) && ! empty( $_COOKIE[ $cookie ] ) ) {
+						$products = sanitize_text_field( $_COOKIE[ $cookie ] );
+					}
+
+					if ( ! empty( $products ) ) {
+						$hash = md5( $products );
+
+						if ( ! $key = get_option( 'woosc_hash_' . $hash ) ) {
+							$key = self::generate_key();
+
+							while ( self::exists_key( $key ) ) {
+								$key = self::generate_key();
+							}
+
+							update_option( 'woosc_hash_' . $hash, $key );
+							update_option( 'woosc_list_' . $key, $products );
+						}
+
+						$url = self::get_share_url( $key );
+
+						if ( ! empty( $url ) ) {
+							?>
+                            <div class="woosc-share-text">
+								<?php echo self::localization( 'share_description', esc_html__( 'Share link was generated! Now you can copy below link to share.', 'woo-smart-compare' ) ); ?>
+                            </div>
+                            <div class="woosc-share-link">
+                                <input type="url" id="woosc_copy_url" value="<?php echo esc_url( $url ); ?>" readonly/>
+                            </div>
+							<?php
+							echo self::share_links( urlencode( $url ) );
+						}
+					} else {
+						echo self::localization( 'table_empty', esc_html__( 'No product is added to the comparison table.', 'woo-smart-compare' ) );
+					}
+
+					wp_die();
+				}
+
+				function ajax_load_data() {
+					check_ajax_referer( 'woosc-security', 'nonce' );
+
+					$data = [];
+
+					if ( isset( $_REQUEST['get_data'] ) && ( sanitize_key( $_REQUEST['get_data'] ) === 'bar' ) ) {
+						$data['bar'] = self::get_bar();
+					}
+
+					if ( isset( $_REQUEST['get_data'] ) && ( sanitize_key( $_REQUEST['get_data'] ) === 'table' ) ) {
+						$data['bar']   = self::get_bar();
+						$data['table'] = self::get_table( true, null, 'table' );
+					}
+
+					if ( isset( $_REQUEST['get_data'] ) && ( sanitize_key( $_REQUEST['get_data'] ) === 'sidebar' ) ) {
+						$data['sidebar'] = self::get_sidebar();
+					}
+
+					wp_send_json( $data );
 				}
 
 				function add_button() {
@@ -2192,19 +2236,19 @@ if ( ! function_exists( 'woosc_init' ) ) {
 
 					if ( self::get_setting( 'bar_add', 'yes' ) === 'yes' ) {
 						?>
-						<div class="woosc-popup woosc-search">
-							<div class="woosc-popup-inner">
-								<div class="woosc-popup-content">
-									<div class="woosc-popup-content-inner">
-										<div class="woosc-popup-close"></div>
-										<div class="woosc-search-input">
-											<input type="search" id="woosc_search_input" placeholder="<?php echo esc_attr( self::localization( 'bar_search_placeholder', esc_html__( 'Type any keyword to search...', 'woo-smart-compare' ) ) ); ?>"/>
-										</div>
-										<div class="woosc-search-result"></div>
-									</div>
-								</div>
-							</div>
-						</div>
+                        <div class="woosc-popup woosc-search">
+                            <div class="woosc-popup-inner">
+                                <div class="woosc-popup-content">
+                                    <div class="woosc-popup-content-inner">
+                                        <div class="woosc-popup-close"></div>
+                                        <div class="woosc-search-input">
+                                            <input type="search" id="woosc_search_input" placeholder="<?php echo esc_attr( self::localization( 'bar_search_placeholder', esc_html__( 'Type any keyword to search...', 'woo-smart-compare' ) ) ); ?>"/>
+                                        </div>
+                                        <div class="woosc-search-result"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 						<?php
 					}
 
@@ -2212,21 +2256,21 @@ if ( ! function_exists( 'woosc_init' ) ) {
 						$default_settings = self::get_setting( 'default_settings', [] );
 						$cookie_settings  = self::get_cookie_settings( $default_settings );
 						?>
-						<div class="woosc-popup woosc-settings">
-							<div class="woosc-popup-inner">
-								<div class="woosc-popup-content">
-									<div class="woosc-popup-content-inner">
-										<div class="woosc-popup-close"></div>
-										<ul class="woosc-settings-tools">
-											<li>
-												<label><input type="checkbox" class="woosc-settings-tool" value="hide_similarities" id="woosc_hide_similarities" <?php echo esc_attr( in_array( 'hide_similarities', $cookie_settings ) ? 'checked' : '' ); ?>/> <?php echo self::localization( 'hide_similarities', esc_html__( 'Hide similarities', 'woo-smart-compare' ) ); ?>
-												</label></li>
-											<li>
-												<label><input type="checkbox" class="woosc-settings-tool" value="highlight_differences" id="woosc_highlight_differences" <?php echo esc_attr( in_array( 'highlight_differences', $cookie_settings ) ? 'checked' : '' ); ?>/> <?php echo self::localization( 'highlight_differences', esc_html__( 'Highlight differences', 'woo-smart-compare' ) ); ?>
-												</label></li>
-										</ul>
+                        <div class="woosc-popup woosc-settings">
+                            <div class="woosc-popup-inner">
+                                <div class="woosc-popup-content">
+                                    <div class="woosc-popup-content-inner">
+                                        <div class="woosc-popup-close"></div>
+                                        <ul class="woosc-settings-tools">
+                                            <li>
+                                                <label><input type="checkbox" class="woosc-settings-tool" value="hide_similarities" id="woosc_hide_similarities" <?php echo esc_attr( in_array( 'hide_similarities', $cookie_settings ) ? 'checked' : '' ); ?>/> <?php echo self::localization( 'hide_similarities', esc_html__( 'Hide similarities', 'woo-smart-compare' ) ); ?>
+                                                </label></li>
+                                            <li>
+                                                <label><input type="checkbox" class="woosc-settings-tool" value="highlight_differences" id="woosc_highlight_differences" <?php echo esc_attr( in_array( 'highlight_differences', $cookie_settings ) ? 'checked' : '' ); ?>/> <?php echo self::localization( 'highlight_differences', esc_html__( 'Highlight differences', 'woo-smart-compare' ) ); ?>
+                                                </label></li>
+                                        </ul>
 										<?php echo self::localization( 'bar_select_fields_desc', esc_html__( 'Select the fields to be shown. Others will be hidden. Drag and drop to rearrange the order.', 'woo-smart-compare' ) ); ?>
-										<ul class="woosc-settings-fields">
+                                        <ul class="woosc-settings-fields">
 											<?php
 											$fields        = self::get_fields();
 											$fields_keys   = array_keys( $fields );
@@ -2260,88 +2304,88 @@ if ( ! function_exists( 'woosc_init' ) ) {
 												}
 											}
 											?>
-										</ul>
-									</div>
-								</div>
-							</div>
-						</div>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 					<?php }
 
 					if ( self::get_setting( 'bar_share', 'yes' ) === 'yes' ) {
 						?>
-						<div class="woosc-popup woosc-share">
-							<div class="woosc-popup-inner">
-								<div class="woosc-popup-content">
-									<div class="woosc-popup-content-inner">
-										<div class="woosc-popup-close"></div>
-										<div class="woosc-share-content"></div>
-									</div>
-								</div>
-							</div>
-						</div>
+                        <div class="woosc-popup woosc-share">
+                            <div class="woosc-popup-inner">
+                                <div class="woosc-popup-content">
+                                    <div class="woosc-popup-content-inner">
+                                        <div class="woosc-popup-close"></div>
+                                        <div class="woosc-share-content"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 					<?php }
 					?>
-					<div id="woosc-area" class="<?php echo esc_attr( apply_filters( 'woosc_area_class', $class ) ); ?>" data-bg-color="<?php echo esc_attr( apply_filters( 'woosc_bar_bg_color', self::get_setting( 'bar_bg_color', $bar_bg_color_default ) ) ); ?>" data-btn-color="<?php echo esc_attr( apply_filters( 'woosc_bar_btn_color', self::get_setting( 'bar_btn_color', $bar_btn_color_default ) ) ); ?>">
-						<div class="woosc-inner">
-							<div class="woosc-table">
-								<div class="woosc-table-inner">
+                    <div id="woosc-area" class="<?php echo esc_attr( apply_filters( 'woosc_area_class', $class ) ); ?>" data-bg-color="<?php echo esc_attr( apply_filters( 'woosc_bar_bg_color', self::get_setting( 'bar_bg_color', $bar_bg_color_default ) ) ); ?>" data-btn-color="<?php echo esc_attr( apply_filters( 'woosc_bar_btn_color', self::get_setting( 'bar_btn_color', $bar_btn_color_default ) ) ); ?>">
+                        <div class="woosc-inner">
+                            <div class="woosc-table">
+                                <div class="woosc-table-inner">
 									<?php if ( 'yes' === self::get_setting( 'close_button', 'yes' ) ) { ?>
-										<a href="#close" id="woosc-table-close" class="woosc-table-close hint--left" aria-label="<?php echo esc_attr( self::localization( 'table_close', esc_html__( 'Close', 'woo-smart-compare' ) ) ); ?>"><span class="woosc-table-close-icon"></span></a>
+                                        <a href="#close" id="woosc-table-close" class="woosc-table-close hint--left" aria-label="<?php echo esc_attr( self::localization( 'table_close', esc_html__( 'Close', 'woo-smart-compare' ) ) ); ?>"><span class="woosc-table-close-icon"></span></a>
 									<?php } ?>
-									<div class="woosc-table-items"></div>
-								</div>
-							</div>
+                                    <div class="woosc-table-items"></div>
+                                </div>
+                            </div>
 
-							<div class="<?php echo esc_attr( self::get_setting( 'bar_bubble', 'no' ) === 'yes' ? 'woosc-bar woosc-bar-bubble' : 'woosc-bar' ); ?>">
+                            <div class="<?php echo esc_attr( self::get_setting( 'bar_bubble', 'no' ) === 'yes' ? 'woosc-bar woosc-bar-bubble' : 'woosc-bar' ); ?>">
 								<?php if ( self::get_setting( 'click_outside', 'yes' ) !== 'no' && self::get_setting( 'bar_bubble', 'no' ) !== 'yes' ) { ?>
-									<div class="woosc-bar-notice">
+                                    <div class="woosc-bar-notice">
 										<?php echo self::localization( 'bar_click_outside', esc_html__( 'Click outside to hide the comparison bar', 'woo-smart-compare' ) ); ?>
-									</div>
+                                    </div>
 								<?php }
 
 								if ( self::get_setting( 'bar_print', 'yes' ) === 'yes' ) { ?>
-									<a href="#print" class="woosc-bar-print hint--top" aria-label="<?php echo esc_attr( self::localization( 'bar_print', esc_html__( 'Print', 'woo-smart-compare' ) ) ); ?>"></a>
+                                    <a href="#print" class="woosc-bar-print hint--top" aria-label="<?php echo esc_attr( self::localization( 'bar_print', esc_html__( 'Print', 'woo-smart-compare' ) ) ); ?>"></a>
 								<?php }
 
 								if ( self::get_setting( 'bar_share', 'yes' ) === 'yes' ) { ?>
-									<a href="#share" class="woosc-bar-share hint--top" aria-label="<?php echo esc_attr( self::localization( 'bar_share', esc_html__( 'Share', 'woo-smart-compare' ) ) ); ?>"></a>
+                                    <a href="#share" class="woosc-bar-share hint--top" aria-label="<?php echo esc_attr( self::localization( 'bar_share', esc_html__( 'Share', 'woo-smart-compare' ) ) ); ?>"></a>
 								<?php }
 
 								if ( self::get_setting( 'bar_add', 'yes' ) === 'yes' ) { ?>
-									<a href="#search" class="woosc-bar-search hint--top" aria-label="<?php echo esc_attr( self::localization( 'bar_add', esc_html__( 'Add product', 'woo-smart-compare' ) ) ); ?>"></a>
+                                    <a href="#search" class="woosc-bar-search hint--top" aria-label="<?php echo esc_attr( self::localization( 'bar_add', esc_html__( 'Add product', 'woo-smart-compare' ) ) ); ?>"></a>
 								<?php }
 
 								echo '<div class="woosc-bar-items"></div>';
 
 								if ( self::get_setting( 'bar_remove', 'no' ) === 'yes' ) { ?>
-									<div class="woosc-bar-remove hint--top" role="button" aria-label="<?php echo esc_attr( self::localization( 'bar_remove_all', esc_html__( 'Remove all', 'woo-smart-compare' ) ) ); ?>"></div>
+                                    <div class="woosc-bar-remove hint--top" role="button" aria-label="<?php echo esc_attr( self::localization( 'bar_remove_all', esc_html__( 'Remove all', 'woo-smart-compare' ) ) ); ?>"></div>
 								<?php } ?>
 
-								<div class="woosc-bar-btn woosc-bar-btn-text">
-									<div class="woosc-bar-btn-icon-wrapper">
-										<div class="woosc-bar-btn-icon-inner"><span></span><span></span><span></span>
-										</div>
-									</div>
+                                <div class="woosc-bar-btn woosc-bar-btn-text">
+                                    <div class="woosc-bar-btn-icon-wrapper">
+                                        <div class="woosc-bar-btn-icon-inner"><span></span><span></span><span></span>
+                                        </div>
+                                    </div>
 									<?php echo apply_filters( 'woosc_bar_btn_text', self::localization( 'bar_button', esc_html__( 'Compare', 'woo-smart-compare' ) ) ); ?>
-								</div>
-							</div>
+                                </div>
+                            </div>
 
 							<?php if ( self::get_setting( 'button_action', 'show_table' ) === 'show_sidebar' || self::get_setting( 'menu_action', 'open_popup' ) === 'open_sidebar' || self::get_setting( 'open_button_action', 'open_popup' ) === 'open_sidebar' ) { ?>
-								<div class="<?php echo esc_attr( 'woosc-sidebar woosc-sidebar-position-' . self::get_setting( 'sidebar_position', 'right' ) ); ?>">
-									<div class="woosc-sidebar-top">
-										<span class="woosc-sidebar-heading"><?php echo self::localization( 'sidebar_heading', esc_html__( 'Compare', 'woo-smart-compare' ) ); ?></span>
-										<span class="woosc-sidebar-count"></span>
-										<span class="woosc-sidebar-close hint--left" role="button" aria-label="<?php echo esc_attr( self::localization( 'sidebar_close', esc_html__( 'Close', 'woo-smart-compare' ) ) ); ?>"> &times; </span>
-									</div>
-									<div class="woosc-sidebar-items"></div>
-									<div class="woosc-sidebar-bot">
-										<span class="woosc-sidebar-btn"><?php echo self::localization( 'sidebar_button', esc_html__( 'Let\'s Compare!', 'woo-smart-compare' ) ); ?></span>
-										<span class="woosc-sidebar-continue"><span><?php echo self::localization( 'sidebar_continue', esc_html__( 'Continue shopping', 'woo-smart-compare' ) ); ?></span></span>
-									</div>
-								</div>
+                                <div class="<?php echo esc_attr( 'woosc-sidebar woosc-sidebar-position-' . self::get_setting( 'sidebar_position', 'right' ) ); ?>">
+                                    <div class="woosc-sidebar-top">
+                                        <span class="woosc-sidebar-heading"><?php echo self::localization( 'sidebar_heading', esc_html__( 'Compare', 'woo-smart-compare' ) ); ?></span>
+                                        <span class="woosc-sidebar-count"></span>
+                                        <span class="woosc-sidebar-close hint--left" role="button" aria-label="<?php echo esc_attr( self::localization( 'sidebar_close', esc_html__( 'Close', 'woo-smart-compare' ) ) ); ?>"> &times; </span>
+                                    </div>
+                                    <div class="woosc-sidebar-items"></div>
+                                    <div class="woosc-sidebar-bot">
+                                        <span class="woosc-sidebar-btn"><?php echo self::localization( 'sidebar_button', esc_html__( 'Let\'s Compare!', 'woo-smart-compare' ) ); ?></span>
+                                        <span class="woosc-sidebar-continue"><span><?php echo self::localization( 'sidebar_continue', esc_html__( 'Continue shopping', 'woo-smart-compare' ) ); ?></span></span>
+                                    </div>
+                                </div>
 							<?php } ?>
-						</div>
-					</div>
+                        </div>
+                    </div>
 					<?php
 				}
 
@@ -2464,20 +2508,20 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					$quick_table_class = 'woosc-quick-table label-column-' . self::get_setting( 'quick_table_label', 'no' );
 					ob_start();
 					?>
-					<section class="<?php echo esc_attr( apply_filters( 'woosc_quick_table_class', $quick_table_class ) ); ?>">
+                    <section class="<?php echo esc_attr( apply_filters( 'woosc_quick_table_class', $quick_table_class ) ); ?>">
 						<?php
 						do_action( 'woosc_before_quick_table', $product );
 						echo apply_filters( 'woosc_quick_table_heading', '<h2>' . self::localization( 'quick_table_heading', esc_html__( 'Quick Comparison', 'woo-smart-compare' ) ) . '</h2>' );
 						?>
-						<div class="woosc-quick-table-products">
+                        <div class="woosc-quick-table-products">
 							<?php
 							do_action( 'woosc_before_quick_table_products', $product );
 							echo self::get_table( false, $related, 'quick_table' );
 							do_action( 'woosc_after_quick_table_products', $product );
 							?>
-						</div>
+                        </div>
 						<?php do_action( 'woosc_after_quick_table', $product ); ?>
-					</section>
+                    </section>
 					<?php
 					return ob_get_clean();
 				}
@@ -2518,50 +2562,6 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					}
 
 					return $sizes;
-				}
-
-				function share() {
-					check_ajax_referer( 'woosc-security', 'nonce' );
-
-					$products = '';
-					$cookie   = 'woosc_products_' . md5( 'woosc' . get_current_user_id() );
-
-					if ( isset( $_COOKIE[ $cookie ] ) && ! empty( $_COOKIE[ $cookie ] ) ) {
-						$products = sanitize_text_field( $_COOKIE[ $cookie ] );
-					}
-
-					if ( ! empty( $products ) ) {
-						$hash = md5( $products );
-
-						if ( ! $key = get_option( 'woosc_hash_' . $hash ) ) {
-							$key = self::generate_key();
-
-							while ( self::exists_key( $key ) ) {
-								$key = self::generate_key();
-							}
-
-							update_option( 'woosc_hash_' . $hash, $key );
-							update_option( 'woosc_list_' . $key, $products );
-						}
-
-						$url = self::get_share_url( $key );
-
-						if ( ! empty( $url ) ) {
-							?>
-							<div class="woosc-share-text">
-								<?php echo self::localization( 'share_description', esc_html__( 'Share link was generated! Now you can copy below link to share.', 'woo-smart-compare' ) ); ?>
-							</div>
-							<div class="woosc-share-link">
-								<input type="url" id="woosc_copy_url" value="<?php echo esc_url( $url ); ?>" readonly/>
-							</div>
-							<?php
-							echo self::share_links( urlencode( $url ) );
-						}
-					} else {
-						echo self::localization( 'table_empty', esc_html__( 'No product is added to the comparison table.', 'woo-smart-compare' ) );
-					}
-
-					wp_die();
 				}
 
 				function ajax_add_field() {
@@ -2705,7 +2705,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 
 				public static function get_fields( $context = '' ) {
 					if ( $context === 'quick_table' ) {
-						$saved_fields6 = self::get_setting( 'quick_fields6' );
+						$saved_fields6 = self::get_setting( 'quick_fields6', [] );
 
 						if ( empty( $saved_fields6 ) ) {
 							// get old data - before 6.0
@@ -2732,7 +2732,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 							}
 						}
 					} else {
-						$saved_fields6 = self::get_setting( 'fields6' );
+						$saved_fields6 = self::get_setting( 'fields6', [] );
 
 						if ( empty( $saved_fields6 ) ) {
 							// get old data - before 6.0
@@ -2814,15 +2814,17 @@ if ( ! function_exists( 'woosc_init' ) ) {
 
 			return WPCleverWoosc::instance();
 		}
+
+		return null;
 	}
 }
 
 if ( ! function_exists( 'woosc_notice_wc' ) ) {
 	function woosc_notice_wc() {
 		?>
-		<div class="error">
-			<p><strong>WPC Smart Compare</strong> require WooCommerce version 3.0 or greater.</p>
-		</div>
+        <div class="error">
+            <p><strong>WPC Smart Compare</strong> require WooCommerce version 3.0 or greater.</p>
+        </div>
 		<?php
 	}
 }
