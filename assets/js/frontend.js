@@ -386,19 +386,10 @@
   });
 
   // change settings
-  $(document).on('change', '.woosc-settings-field', function() {
-    woosc_save_settings();
-  });
-
-  $(document).on('change', '#woosc_highlight_differences', function() {
-    $('.woosc-settings').toggleClass('open');
-    woosc_highlight_differences();
-  });
-
-  $(document).on('change', '#woosc_hide_similarities', function() {
-    $('.woosc-settings').toggleClass('open');
-    woosc_hide_similarities();
-  });
+  $(document).
+      on('change', '.woosc-settings-field, .woosc-settings-tool', function() {
+        woosc_save_settings();
+      });
 
   // open button
   if (woosc_vars.open_button !== '') {
@@ -540,12 +531,16 @@
 
   function woosc_save_settings() {
     var fields = [];
+    var settings = [];
     var cookie_fields = 'woosc_fields';
+    var cookie_settings = 'woosc_settings';
 
     if (woosc_vars.user_id !== '') {
       cookie_fields = 'woosc_fields_' + woosc_vars.user_id;
+      cookie_settings = 'woosc_settings_' + woosc_vars.user_id;
     }
 
+    // fields
     $('.woosc-settings-field').each(function() {
       var _val = $(this).val();
 
@@ -557,7 +552,17 @@
       }
     });
 
+    // tools
+    $('.woosc-settings-tool').each(function() {
+      var _val = $(this).val();
+
+      if ($(this).prop('checked')) {
+        settings.push(_val);
+      }
+    });
+
     woosc_set_cookie(cookie_fields, fields.join(','), 7);
+    woosc_set_cookie(cookie_settings, settings.join(','), 7);
     woosc_load_data('table');
   }
 

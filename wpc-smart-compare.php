@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 5.3.5
+Version: 5.3.6
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -11,12 +11,12 @@ Domain Path: /languages/
 Requires at least: 4.0
 Tested up to: 6.1
 WC requires at least: 3.0
-WC tested up to: 7.2
+WC tested up to: 7.3
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.3.5' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.3.6' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -878,6 +878,20 @@ if ( ! function_exists( 'woosc_init' ) ) {
                                                     <option value="no" <?php selected( $table_settings, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
                                                 </select>
                                                 <span class="description"><?php esc_html_e( 'Show the settings popup to customize fields (show/ hide / rearrange).', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Default settings', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <label><input type="checkbox" name="woosc_settings[default_settings][]"
+                                                              value="hide_similarities" <?php echo esc_attr( in_array( 'hide_similarities', self::get_setting( 'default_settings', [] ) ) ? 'checked' : '' ); ?>/>
+													<?php esc_html_e( 'Hide similarities', 'woo-smart-compare' ); ?>
+                                                </label><br/>
+                                                <label><input type="checkbox" name="woosc_settings[default_settings][]"
+                                                              value="highlight_differences" <?php echo esc_attr( in_array( 'highlight_differences', self::get_setting( 'default_settings', [] ) ) ? 'checked' : '' ); ?>/>
+													<?php esc_html_e( 'Highlight differences', 'woo-smart-compare' ); ?>
+                                                </label><br/>
+                                                <span class="description"><?php esc_html_e( 'Check the settings that you want to enable by default.', 'woo-smart-compare' ); ?></span>
                                             </td>
                                         </tr>
                                         <tr>
@@ -2178,6 +2192,8 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					}
 
 					if ( self::get_setting( 'table_settings', 'yes' ) === 'yes' ) {
+						$default_settings = self::get_setting( 'default_settings', [] );
+						$cookie_settings  = self::get_cookie_settings( $default_settings );
 						?>
                         <div class="woosc-popup woosc-settings">
                             <div class="woosc-popup-inner">
@@ -2185,13 +2201,13 @@ if ( ! function_exists( 'woosc_init' ) ) {
                                     <div class="woosc-popup-content-inner">
                                         <div class="woosc-popup-close"></div>
                                         <ul class="woosc-settings-tools">
-                                            <li><label><input type="checkbox"
-                                                              class="woosc-settings-tool"
-                                                              id="woosc_hide_similarities"/> <?php echo self::localization( 'hide_similarities', esc_html__( 'Hide similarities', 'woo-smart-compare' ) ); ?>
+                                            <li><label><input type="checkbox" class="woosc-settings-tool"
+                                                              value="hide_similarities"
+                                                              id="woosc_hide_similarities" <?php echo esc_attr( in_array( 'hide_similarities', $cookie_settings ) ? 'checked' : '' ); ?>/> <?php echo self::localization( 'hide_similarities', esc_html__( 'Hide similarities', 'woo-smart-compare' ) ); ?>
                                                 </label></li>
-                                            <li><label><input type="checkbox"
-                                                              class="woosc-settings-tool"
-                                                              id="woosc_highlight_differences"/> <?php echo self::localization( 'highlight_differences', esc_html__( 'Highlight differences', 'woo-smart-compare' ) ); ?>
+                                            <li><label><input type="checkbox" class="woosc-settings-tool"
+                                                              value="highlight_differences"
+                                                              id="woosc_highlight_differences" <?php echo esc_attr( in_array( 'highlight_differences', $cookie_settings ) ? 'checked' : '' ); ?>/> <?php echo self::localization( 'highlight_differences', esc_html__( 'Highlight differences', 'woo-smart-compare' ) ); ?>
                                                 </label></li>
                                         </ul>
 										<?php echo self::localization( 'bar_select_fields_desc', esc_html__( 'Select the fields to be shown. Others will be hidden. Drag and drop to rearrange the order.', 'woo-smart-compare' ) ); ?>
@@ -2312,6 +2328,18 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					}
 
 					return $fields;
+				}
+
+				function get_cookie_settings( $saved_settings ) {
+					$cookie_settings = 'woosc_settings_' . md5( 'woosc' . get_current_user_id() );
+
+					if ( isset( $_COOKIE[ $cookie_settings ] ) ) {
+						$settings = explode( ',', sanitize_text_field( $_COOKIE[ $cookie_settings ] ) );
+					} else {
+						$settings = $saved_settings;
+					}
+
+					return $settings;
 				}
 
 				function generate_key() {
