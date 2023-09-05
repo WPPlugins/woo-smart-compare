@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 5.4.5
+Version: 5.4.6
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -11,14 +11,14 @@ Domain Path: /languages/
 Requires at least: 4.0
 Tested up to: 6.2
 WC requires at least: 3.0
-WC tested up to: 7.6
+WC tested up to: 7.7
 */
 
 use Automattic\WooCommerce\Utilities\FeaturesUtil;
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.4.5' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.4.6' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -2058,7 +2058,15 @@ if ( ! function_exists( 'woosc_init' ) ) {
 				}
 
 				function shortcode_list( $attrs ) {
-					return '<div class="woosc_list woosc-list woosc_page woosc-page">' . self::get_table( false, null, 'page' ) . '</div>';
+					$attrs = shortcode_atts( [
+						'products' => null,
+					], $attrs );
+
+					if ( $attrs['products'] ) {
+						$attrs['products'] = array_map( 'absint', explode( ',', $attrs['products'] ) );
+					}
+
+					return '<div class="woosc_list woosc-list woosc_page woosc-page">' . self::get_table( false, $attrs['products'], 'page' ) . '</div>';
 				}
 
 				function footer() {

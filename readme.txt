@@ -4,7 +4,7 @@ Donate link: https://wpclever.net
 Tags: woocommerce, woo, wpc, smart, compare, product-compare, smart-compare
 Requires at least: 4.0
 Tested up to: 6.2
-Stable tag: 5.4.5
+Stable tag: 5.4.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,6 +92,9 @@ Example:
 `echo do_shortcode('[woosc id="99"]');`
 
 == Changelog ==
+
+= 5.4.6 =
+* Added: Parameter 'products' for shortcode [woosc_list] to show the comparison table of selected products
 
 = 5.4.5 =
 * Added: "Above title" position
