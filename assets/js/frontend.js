@@ -76,6 +76,15 @@
   $(document).on('click touch', '.woosc-bar-search', function(e) {
     e.preventDefault();
     $('.woosc-search').toggleClass('open');
+
+    if ($('.woosc-search-result').text() === '') {
+      if (woosc_timer != null) {
+        clearTimeout(woosc_timer);
+      }
+
+      woosc_timer = setTimeout(woosc_search, 300);
+      return false;
+    }
   });
 
   // popup

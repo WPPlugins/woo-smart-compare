@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 5.2.0
+Version: 5.2.1
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -11,12 +11,12 @@ Domain Path: /languages/
 Requires at least: 4.0
 Tested up to: 6.0
 WC requires at least: 3.0
-WC tested up to: 6.9
+WC tested up to: 7.0
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.2.0' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.2.1' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -1995,21 +1995,50 @@ if ( ! function_exists( 'woosc_init' ) ) {
 				}
 
 				function search() {
-					$keyword = sanitize_text_field( $_POST['keyword'] );
-					$cats    = get_option( 'woosc_search_cats' );
+					$keyword  = sanitize_text_field( $_POST['keyword'] );
+					$cats     = get_option( 'woosc_search_cats' );
+					$products = $related = array();
+					$cookie   = 'woosc_products_' . md5( 'woosc' . get_current_user_id() );
+
+					if ( isset( $_COOKIE[ $cookie ] ) && ! empty( $_COOKIE[ $cookie ] ) ) {
+						$products = explode( ',', sanitize_text_field( $_COOKIE[ $cookie ] ) );
+					}
+
+					$args['status'] = array( 'publish' );
+					$args['limit']  = get_option( 'woosc_search_count', 10 );
 
 					if ( empty( $cats ) ) {
 						$cats = array( '0' );
 					}
 
-					$args = array(
-						's'      => $keyword,
-						'status' => array( 'publish' ),
-						'limit'  => get_option( 'woosc_search_count', 10 )
-					);
-
 					if ( is_array( $cats ) && ( count( $cats ) > 0 ) && ( $cats[0] !== '0' ) ) {
 						$args['category'] = array_map( array( $this, 'get_category_slug_by_id' ), $cats );
+					}
+
+					if ( empty( $keyword ) ) {
+						// default products
+						if ( ! empty( $products ) ) {
+							foreach ( $products as $pid ) {
+								if ( $rl = wc_get_related_products( $pid ) ) {
+									$related = array_merge( $related, $rl );
+								}
+							}
+						}
+
+						foreach ( $related as $k => $r ) {
+							if ( in_array( $r, $products ) ) {
+								// exclude added products
+								unset( $related[ $k ] );
+							}
+						}
+
+						$related = apply_filters( 'woosc_search_default_products', array_unique( $related ), $products );
+
+						if ( ! empty( $related ) ) {
+							$args['include'] = $related;
+						}
+					} else {
+						$args['s'] = $keyword;
 					}
 
 					$prs = wc_get_products( apply_filters( 'woosc_search_args', $args ) );
@@ -2018,7 +2047,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 						echo '<ul>';
 
 						foreach ( $prs as $pr ) {
-							if ( apply_filters( 'woosc_search_exclude', false, $pr ) ) {
+							if ( apply_filters( 'woosc_search_exclude', false, $pr, $products ) ) {
 								continue;
 							}
 
