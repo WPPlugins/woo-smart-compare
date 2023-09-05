@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 5.1.7
+Version: 5.2.0
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -16,7 +16,7 @@ WC tested up to: 6.9
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.1.7' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.2.0' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -245,6 +245,10 @@ if ( ! function_exists( 'woosc_init' ) ) {
 						'jquery-ui-sortable'
 					), WOOSC_VERSION, true );
 
+					if ( get_option( 'woosc_button_icon', 'no' ) !== 'no' ) {
+						wp_enqueue_style( 'woosc-icons', WOOSC_URI . 'assets/css/icons.css', array(), WOOSC_VERSION );
+					}
+
 					wp_localize_script( 'woosc-frontend', 'woosc_vars', array(
 							'ajax_url'           => admin_url( 'admin-ajax.php' ),
 							'user_id'            => md5( 'woosc' . get_current_user_id() ),
@@ -268,12 +272,13 @@ if ( ! function_exists( 'woosc_init' ) ) {
 							'freeze_row'         => get_option( 'woosc_freeze_row', 'yes' ),
 							'scrollbar'          => get_option( 'woosc_perfect_scrollbar', 'yes' ),
 							'limit'              => get_option( 'woosc_limit', '100' ),
-							'button_text_change' => get_option( 'woosc_button_text_change', 'yes' ),
 							'remove_all'         => self::localization( 'bar_remove_all_confirmation', esc_html__( 'Do you want to remove all products from the compare?', 'woo-smart-compare' ) ),
 							'limit_notice'       => self::localization( 'limit', esc_html__( 'You can add a maximum of {limit} products to the compare table.', 'woo-smart-compare' ) ),
 							'copied_text'        => self::localization( 'share_copied', esc_html__( 'Share link %s was copied to clipboard!', 'woo-smart-compare' ) ),
 							'button_text'        => apply_filters( 'woosc_button_text', self::localization( 'button', esc_html__( 'Compare', 'woo-smart-compare' ) ) ),
 							'button_text_added'  => apply_filters( 'woosc_button_text_added', self::localization( 'button_added', esc_html__( 'Compare', 'woo-smart-compare' ) ) ),
+							'button_normal_icon' => apply_filters( 'woosc_button_normal_icon', get_option( 'woosc_button_normal_icon', 'woosc-icon-1' ) ),
+							'button_added_icon'  => apply_filters( 'woosc_button_added_icon', get_option( 'woosc_button_added_icon', 'woosc-icon-74' ) ),
 						)
 					);
 				}
@@ -283,6 +288,9 @@ if ( ! function_exists( 'woosc_init' ) ) {
 
 					if ( strpos( $hook, 'woosc' ) ) {
 						wp_enqueue_style( 'wp-color-picker' );
+						wp_enqueue_style( 'fonticonpicker', WOOSC_URI . 'assets/libs/fonticonpicker/css/jquery.fonticonpicker.css' );
+						wp_enqueue_script( 'fonticonpicker', WOOSC_URI . 'assets/libs/fonticonpicker/js/jquery.fonticonpicker.min.js', array( 'jquery' ) );
+						wp_enqueue_style( 'woosc-icons', WOOSC_URI . 'assets/css/icons.css', array(), WOOSC_VERSION );
 						wp_enqueue_script( 'woosc-backend', WOOSC_URI . 'assets/js/backend.js', array(
 							'jquery',
 							'wp-color-picker',
@@ -331,10 +339,12 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					register_setting( 'woosc_settings', 'woosc_open_button' );
 					register_setting( 'woosc_settings', 'woosc_open_button_action' );
 					register_setting( 'woosc_settings', 'woosc_button_type' );
+					register_setting( 'woosc_settings', 'woosc_button_icon' );
+					register_setting( 'woosc_settings', 'woosc_button_normal_icon' );
+					register_setting( 'woosc_settings', 'woosc_button_added_icon' );
 					register_setting( 'woosc_settings', 'woosc_button_action' );
 					register_setting( 'woosc_settings', 'woosc_message_position' );
 					register_setting( 'woosc_settings', 'woosc_sidebar_position' );
-					register_setting( 'woosc_settings', 'woosc_button_text_change' );
 					register_setting( 'woosc_settings', 'woosc_button_class' );
 					register_setting( 'woosc_settings', 'woosc_button_archive' );
 					register_setting( 'woosc_settings', 'woosc_button_single' );
@@ -517,6 +527,45 @@ if ( ! function_exists( 'woosc_init' ) ) {
                                             </td>
                                         </tr>
                                         <tr>
+                                            <th scope="row"><?php esc_html_e( 'Use icon', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_button_icon">
+                                                    <option value="left" <?php echo esc_attr( get_option( 'woosc_button_icon', 'no' ) === 'left' ? 'selected' : '' ); ?>>
+														<?php esc_html_e( 'Icon on the left', 'woo-smart-compare' ); ?>
+                                                    </option>
+                                                    <option value="right" <?php echo esc_attr( get_option( 'woosc_button_icon', 'no' ) === 'right' ? 'selected' : '' ); ?>>
+														<?php esc_html_e( 'Icon on the right', 'woo-smart-compare' ); ?>
+                                                    </option>
+                                                    <option value="only" <?php echo esc_attr( get_option( 'woosc_button_icon', 'no' ) === 'only' ? 'selected' : '' ); ?>>
+														<?php esc_html_e( 'Icon only', 'woo-smart-compare' ); ?>
+                                                    </option>
+                                                    <option value="no" <?php echo esc_attr( get_option( 'woosc_button_icon', 'no' ) === 'no' ? 'selected' : '' ); ?>>
+														<?php esc_html_e( 'No', 'woo-smart-compare' ); ?>
+                                                    </option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr class="woosc-show-if-button-icon">
+                                            <th><?php esc_html_e( 'Normal icon', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_button_normal_icon" class="woosc_icon_picker">
+													<?php for ( $i = 1; $i <= 79; $i ++ ) {
+														echo '<option value="woosc-icon-' . $i . '" ' . selected( get_option( 'woosc_button_normal_icon', 'woosc-icon-1' ), 'woosc-icon-' . $i, false ) . '>woosc-icon-' . $i . '</option>';
+													} ?>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr class="woosc-show-if-button-icon">
+                                            <th><?php esc_html_e( 'Added icon', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_button_added_icon" class="woosc_icon_picker">
+													<?php for ( $i = 1; $i <= 79; $i ++ ) {
+														echo '<option value="woosc-icon-' . $i . '" ' . selected( get_option( 'woosc_button_added_icon', 'woosc-icon-74' ), 'woosc-icon-' . $i, false ) . '>woosc-icon-' . $i . '</option>';
+													} ?>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr>
                                             <th scope="row"><?php esc_html_e( 'Action', 'woo-smart-compare' ); ?></th>
                                             <td>
                                                 <select name="woosc_button_action">
@@ -656,20 +705,6 @@ if ( ! function_exists( 'woosc_init' ) ) {
 													) );
 												?>
                                                 <span class="description"><?php esc_html_e( 'Only show the compare button for products in selected categories.', 'woo-smart-compare' ); ?></span>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th scope="row"><?php esc_html_e( 'Change button text', 'woo-smart-compare' ); ?></th>
-                                            <td>
-                                                <select name="woosc_button_text_change">
-                                                    <option value="yes" <?php echo esc_attr( get_option( 'woosc_button_text_change', 'yes' ) === 'yes' ? 'selected' : '' ); ?>>
-														<?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?>
-                                                    </option>
-                                                    <option value="no" <?php echo esc_attr( get_option( 'woosc_button_text_change', 'yes' ) === 'no' ? 'selected' : '' ); ?>>
-														<?php esc_html_e( 'No', 'woo-smart-compare' ); ?>
-                                                    </option>
-                                                </select>
-                                                <span class="description"><?php esc_html_e( 'Change the button text after adding to the compare. If not, only add the CSS class name \'woosc-added\'.', 'woo-smart-compare' ); ?></span>
                                             </td>
                                         </tr>
                                         <tr>
@@ -2043,13 +2078,32 @@ if ( ! function_exists( 'woosc_init' ) ) {
 							}
 						}
 
+						// button class
+						$class = 'woosc-btn woosc-btn-' . esc_attr( $attrs['id'] ) . ' ' . get_option( 'woosc_button_class' );
+
 						// button text
-						$button_text = self::localization( 'button', esc_html__( 'Compare', 'woo-smart-compare' ) );
+						$text = self::localization( 'button', esc_html__( 'Compare', 'woo-smart-compare' ) );
+
+						if ( ( $button_icon = get_option( 'woosc_button_icon', 'no' ) ) !== 'no' ) {
+							$class .= ' woosc-btn-has-icon';
+							$icon  = apply_filters( 'woosc_button_normal_icon', get_option( 'woosc_button_normal_icon', 'woosc-icon-1' ) );
+
+							if ( $button_icon === 'left' ) {
+								$class .= ' woosc-btn-icon-text';
+								$text  = '<span class="woosc-btn-icon ' . esc_attr( $icon ) . '"></span><span class="woosc-btn-text">' . esc_html( $text ) . '</span>';
+							} elseif ( $button_icon === 'right' ) {
+								$class .= ' woosc-btn-text-icon';
+								$text  = '<span class="woosc-btn-text">' . esc_html( $text ) . '</span><span class="woosc-btn-icon ' . esc_attr( $icon ) . '"></span>';
+							} else {
+								$class .= ' woosc-btn-icon-only';
+								$text  = '<span class="woosc-btn-icon ' . esc_attr( $icon ) . '"></span>';
+							}
+						}
 
 						if ( $attrs['type'] === 'link' ) {
-							$output = '<a href="' . esc_url( '?add-to-compare=' . $attrs['id'] ) . '" class="woosc-btn woosc-btn-' . esc_attr( $attrs['id'] ) . ' ' . get_option( 'woosc_button_class' ) . '" data-id="' . esc_attr( $attrs['id'] ) . '" data-product_name="' . esc_attr( $product_name ) . '" data-product_image="' . esc_attr( $product_image ) . '">' . esc_html( $button_text ) . '</a>';
+							$output = '<a href="' . esc_url( '?add-to-compare=' . $attrs['id'] ) . '" class="' . esc_attr( $class ) . '" data-id="' . esc_attr( $attrs['id'] ) . '" data-product_name="' . esc_attr( $product_name ) . '" data-product_image="' . esc_attr( $product_image ) . '">' . $text . '</a>';
 						} else {
-							$output = '<button class="woosc-btn woosc-btn-' . esc_attr( $attrs['id'] ) . ' ' . get_option( 'woosc_button_class' ) . '" data-id="' . esc_attr( $attrs['id'] ) . '" data-product_name="' . esc_attr( $product_name ) . '" data-product_image="' . esc_attr( $product_image ) . '">' . esc_html( $button_text ) . '</button>';
+							$output = '<button class="' . esc_attr( $class ) . '" data-id="' . esc_attr( $attrs['id'] ) . '" data-product_name="' . esc_attr( $product_name ) . '" data-product_image="' . esc_attr( $product_image ) . '">' . $text . '</button>';
 						}
 					}
 

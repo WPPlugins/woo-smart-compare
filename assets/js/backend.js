@@ -2,9 +2,11 @@
 
 (function($) {
   $(function() {
+    woosc_button_icon();
     woosc_button_action();
 
     $('.woosc_color_picker').wpColorPicker();
+    $('.woosc_icon_picker').fontIconPicker();
 
     $('.woosc-fields').sortable({
       handle: '.label',
@@ -18,6 +20,20 @@
   $(document).on('change', 'select[name="woosc_button_action"]', function() {
     woosc_button_action();
   });
+
+  $(document).on('change', 'select[name="woosc_button_icon"]', function() {
+    woosc_button_icon();
+  });
+
+  function woosc_button_icon() {
+    var button_icon = $('select[name="woosc_button_icon"]').val();
+
+    if (button_icon !== 'no') {
+      $('.woosc-show-if-button-icon').show();
+    } else {
+      $('.woosc-show-if-button-icon').hide();
+    }
+  }
 
   function woosc_button_action() {
     var action = $('select[name="woosc_button_action"]').val();

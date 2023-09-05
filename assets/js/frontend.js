@@ -135,9 +135,15 @@
         removeClass('woosc-btn-added woosc-added').
         attr('data-id', t.variation_id);
 
-    if (woosc_vars.button_text_change === 'yes') {
-      $('.woosc-btn-' + product_id).html(woosc_vars.button_text);
-    }
+    $('.woosc-btn-' + product_id + ':not(.woosc-btn-has-icon)').
+        html(woosc_vars.button_text);
+    $('.woosc-btn-has-icon.woosc-btn-' + product_id).
+        find('.woosc-btn-icon').
+        removeClass(woosc_vars.button_added_icon).
+        addClass(woosc_vars.button_normal_icon);
+    $('.woosc-btn-has-icon.woosc-btn-' + product_id).
+        find('.woosc-btn-text').
+        html(woosc_vars.button_text);
   });
 
   // reset data
@@ -148,9 +154,15 @@
         removeClass('woosc-btn-added woosc-added').
         attr('data-id', product_id);
 
-    if (woosc_vars.button_text_change === 'yes') {
-      $('.woosc-btn-' + product_id).html(woosc_vars.button_text);
-    }
+    $('.woosc-btn-' + product_id + ':not(.woosc-btn-has-icon)').
+        html(woosc_vars.button_text);
+    $('.woosc-btn-has-icon.woosc-btn-' + product_id).
+        find('.woosc-btn-icon').
+        removeClass(woosc_vars.button_added_icon).
+        addClass(woosc_vars.button_normal_icon);
+    $('.woosc-btn-has-icon.woosc-btn-' + product_id).
+        find('.woosc-btn-text').
+        html(woosc_vars.button_text);
   });
 
   // remove all
@@ -181,6 +193,8 @@
     if (typeof product_id !== typeof undefined && product_id !== false) {
       id = product_id;
     }
+
+    $this.addClass('');
 
     if ($this.hasClass('woosc-btn-added woosc-added')) {
       if (woosc_vars.click_again === 'yes') {
@@ -576,14 +590,15 @@
           removeClass('woosc-btn-adding woosc-adding').
           addClass('woosc-btn-added woosc-added');
 
-      if (woosc_vars.button_text_change === 'yes') {
-        $('.woosc-btn[data-id="' + product_id + '"]').
-            html(woosc_vars.button_text_added);
-
-        $(document.body).
-            trigger('woosc_change_button_text',
-                [product_id, woosc_vars.button_text_added]);
-      }
+      $('.woosc-btn[data-id="' + product_id + '"]:not(.woosc-btn-has-icon)').
+          html(woosc_vars.button_text_added);
+      $('.woosc-btn-has-icon[data-id="' + product_id + '"]').
+          find('.woosc-btn-icon').
+          removeClass(woosc_vars.button_normal_icon).
+          addClass(woosc_vars.button_added_icon);
+      $('.woosc-btn-has-icon[data-id="' + product_id + '"]').
+          find('.woosc-btn-text').
+          html(woosc_vars.button_text_added);
     }
   }
 
@@ -609,14 +624,15 @@
       $('.woosc-btn[data-id="' + product_id + '"]').
           removeClass('woosc-btn-added woosc-added');
 
-      if (woosc_vars.button_text_change === 'yes') {
-        $('.woosc-btn[data-id="' + product_id + '"]').
-            html(woosc_vars.button_text);
-
-        $(document.body).
-            trigger('woosc_change_button_text',
-                [product_id, woosc_vars.button_text]);
-      }
+      $('.woosc-btn[data-id="' + product_id + '"]:not(.woosc-btn-has-icon)').
+          html(woosc_vars.button_text);
+      $('.woosc-btn-has-icon[data-id="' + product_id + '"]').
+          find('.woosc-btn-icon').
+          removeClass(woosc_vars.button_added_icon).
+          addClass(woosc_vars.button_normal_icon);
+      $('.woosc-btn-has-icon[data-id="' + product_id + '"]').
+          find('.woosc-btn-text').
+          html(woosc_vars.button_text);
     } else {
       // remove all
       if (woosc_get_cookie(cookie_products) != '') {
@@ -626,13 +642,14 @@
 
       $('.woosc-btn').removeClass('woosc-btn-added woosc-added');
 
-      if (woosc_vars.button_text_change === 'yes') {
-        $('.woosc-btn').html(woosc_vars.button_text);
-
-        $(document.body).
-            trigger('woosc_change_button_text',
-                ['all', woosc_vars.button_text]);
-      }
+      $('.woosc-btn:not(.woosc-btn-has-icon)').html(woosc_vars.button_text);
+      $('.woosc-btn-has-icon').
+          find('.woosc-btn-icon').
+          removeClass(woosc_vars.button_added_icon).
+          addClass(woosc_vars.button_normal_icon);
+      $('.woosc-btn-has-icon').
+          find('.woosc-btn-text').
+          html(woosc_vars.button_text);
     }
 
     woosc_change_count(count);
@@ -646,25 +663,26 @@
       var products = woosc_get_cookie(cookie_products).split(',');
 
       $('.woosc-btn').removeClass('woosc-btn-added woosc-added');
-
-      if (woosc_vars.button_text_change === 'yes') {
-        $('.woosc-btn').html(woosc_vars.button_text);
-
-        $(document.body).
-            trigger('woosc_change_button_text',
-                ['all', woosc_vars.button_text]);
-      }
+      $('.woosc-btn:not(.woosc-btn-has-icon)').html(woosc_vars.button_text);
+      $('.woosc-btn.woosc-btn-has-icon').
+          find('.woosc-btn-icon').
+          removeClass(woosc_vars.button_added_icon).
+          addClass(woosc_vars.button_normal_icon);
+      $('.woosc-btn.woosc-btn-has-icon').
+          find('.woosc-btn-text').
+          html(woosc_vars.button_text);
 
       products.forEach(function(entry) {
         $('.woosc-btn-' + entry).addClass('woosc-btn-added woosc-added');
-
-        if (woosc_vars.button_text_change === 'yes') {
-          $('.woosc-btn-' + entry).html(woosc_vars.button_text_added);
-
-          $(document.body).
-              trigger('woosc_change_button_text',
-                  [entry, woosc_vars.button_text_added]);
-        }
+        $('.woosc-btn-' + entry + ':not(.woosc-btn-has-icon)').
+            html(woosc_vars.button_text_added);
+        $('.woosc-btn-has-icon.woosc-btn-' + entry).
+            find('.woosc-btn-icon').
+            removeClass(woosc_vars.button_normal_icon).
+            addClass(woosc_vars.button_added_icon);
+        $('.woosc-btn-has-icon.woosc-btn-' + entry).
+            find('.woosc-btn-text').
+            html(woosc_vars.button_text_added);
       });
     }
   }
