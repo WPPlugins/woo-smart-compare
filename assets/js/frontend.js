@@ -34,7 +34,7 @@
   });
 
   // resize
-  $(window).resize(function() {
+  $(window).on('resize', function() {
     woosc_quick_table();
   });
 
