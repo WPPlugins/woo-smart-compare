@@ -59,6 +59,11 @@
     $('.woosc-settings').toggleClass('open');
   });
 
+  $(document).on('click touch', '.woosc-bar-print', function(e) {
+    e.preventDefault();
+    $.print('#woosc-area');
+  });
+
   $(document).on('click touch', '.woosc-bar-share', function(e) {
     e.preventDefault();
     $('.woosc-share').toggleClass('open');

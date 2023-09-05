@@ -736,9 +736,35 @@
     user-select: none;
 }
 
-.woosc-bar-share, .woosc-bar-search, .woosc-bar-remove {
+.woosc-bar-print, .woosc-bar-share, .woosc-bar-search, .woosc-bar-remove {
     width: 48px;
     flex: 0 0 48px;
+}
+
+.woosc-area .woosc-inner .woosc-bar .woosc-bar-print {
+    width: 48px;
+    height: 48px;
+    display: none;
+    position: relative;
+    margin: 0 10px 0 0;
+    cursor: pointer;
+    background-color: rgba(255, 255, 255, 0.1);
+    background-image: url("../images/printer.svg");
+    background-size: 16px 16px;
+    background-repeat: no-repeat;
+    background-position: center;
+    border-radius: 2px;
+    -moz-border-radius: 2px;
+    -webkit-border-radius: 2px;
+    -webkit-transition: all 0.5s;
+    -moz-transition: all 0.5s;
+    -ms-transition: all 0.5s;
+    -o-transition: all 0.5s;
+    transition: all 0.5s;
+}
+
+.woosc-area.woosc-area-open-table.woosc-area-open-bar .woosc-inner .woosc-bar .woosc-bar-print {
+    display: inline-block;
 }
 
 .woosc-area .woosc-inner .woosc-bar .woosc-bar-share {
@@ -1466,4 +1492,62 @@ body.woocommerce-cart .woosc-hide-checkout, body.woocommerce-checkout .woosc-hid
 
 .woosc-quick-table.label-column-no .woosc_table .th-label, .woosc-quick-table.label-column-no .woosc_table .td-label {
     display: none;
+}
+
+/* Print */
+
+.woosc-area .table-print, .woosc-area .tr-print, .woosc-area .td-print {
+    display: none;
+}
+
+@media print {
+    .woosc-area .table-print {
+        display: table;
+    }
+
+    .woosc-area .tr-print {
+        display: table-row;
+    }
+
+    .woosc-area .td-print {
+        display: table-cell;
+    }
+
+    .woosc-area {
+        font-size: 14px !important;
+    }
+
+    .woosc-area .woosc-bar, .woosc_table thead, .woosc_table .woosc-table-close, .woosc_table .woosc-remove {
+        display: none !important;
+    }
+
+    .woosc-area .woosc-inner .woosc-table {
+        padding: 0;
+    }
+
+    .woosc-area {
+        position: absolute;
+        height: auto;
+    }
+
+    .woosc-area .woosc-inner {
+        height: auto;
+    }
+
+    .woosc-area .woosc-inner .woosc-table {
+        position: absolute;
+        height: auto;
+    }
+
+    .woosc-area .woosc-inner .woosc-table .woosc-table-inner {
+        height: auto;
+        max-height: unset;
+    }
+
+    .woosc-area .tr-name td:not(.td-label), .woosc-area .tr-name td:not(.td-label) a {
+        font-weight: 700;
+        text-transform: uppercase;
+        pointer-events: none;
+        text-decoration: none;
+    }
 }
