@@ -11,13 +11,8 @@ li.woosc-fields-item .label, li.woosc-attributes-item .label {
     user-select: none;
 }
 
-#woosc_search_cats {
-    width: 25em;
-    height: 120px;
-}
-
-.wpc-premium, .wpc-premium a {
-    color: #c9356e;
+.wpclever_settings_page .select2-container {
+    width: 100% !important;
 }
 
 /* Icon Picker */

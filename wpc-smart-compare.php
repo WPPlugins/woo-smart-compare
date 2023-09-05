@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 5.4.7
+Version: 5.4.8
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -11,14 +11,14 @@ Domain Path: /languages/
 Requires at least: 4.0
 Tested up to: 6.2
 WC requires at least: 3.0
-WC tested up to: 7.7
+WC tested up to: 7.8
 */
 
 use Automattic\WooCommerce\Utilities\FeaturesUtil;
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.4.7' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.4.8' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -367,9 +367,9 @@ if ( ! function_exists( 'woosc_init' ) ) {
 				}
 
 				function admin_enqueue_scripts( $hook ) {
-					wp_enqueue_style( 'woosc-backend', WOOSC_URI . 'assets/css/backend.css', [], WOOSC_VERSION );
-
 					if ( strpos( $hook, 'woosc' ) ) {
+						wp_enqueue_style( 'woosc-backend', WOOSC_URI . 'assets/css/backend.css', [ 'woocommerce_admin_styles' ], WOOSC_VERSION );
+
 						wp_enqueue_style( 'wp-color-picker' );
 						wp_enqueue_style( 'fonticonpicker', WOOSC_URI . 'assets/libs/fonticonpicker/css/jquery.fonticonpicker.css' );
 						wp_enqueue_script( 'fonticonpicker', WOOSC_URI . 'assets/libs/fonticonpicker/js/jquery.fonticonpicker.min.js', [ 'jquery' ] );
@@ -377,7 +377,8 @@ if ( ! function_exists( 'woosc_init' ) ) {
 						wp_enqueue_script( 'woosc-backend', WOOSC_URI . 'assets/js/backend.js', [
 							'jquery',
 							'wp-color-picker',
-							'jquery-ui-sortable'
+							'jquery-ui-sortable',
+							'selectWoo',
 						], WOOSC_VERSION, true );
 					}
 				}
@@ -715,6 +716,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 												wc_product_dropdown_categories(
 													[
 														'name'             => 'woosc_settings[search_cats]',
+														'id'               => 'woosc_settings_cats',
 														'hide_empty'       => 0,
 														'value_field'      => 'id',
 														'multiple'         => true,
@@ -1168,7 +1170,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 										<tr>
 											<td colspan="2">
 												To display custom engaging real-time messages on any wished positions, please install
-												<a href="https://wordpress.org/plugins/wpc-smart-messages/" target="_blank">WPC Smart Messages for WooCommerce</a> plugin. It's free and available now on the WordPress repository.
+												<a href="https://wordpress.org/plugins/wpc-smart-messages/" target="_blank">WPC Smart Messages for WooCommerce</a> plugin. It's free!
 											</td>
 										</tr>
 										<tr class="submit">

@@ -15,6 +15,8 @@
     $('.woosc-attributes').sortable({
       handle: '.label',
     });
+
+    $('#woosc_settings_cats').selectWoo();
   });
 
   $(document).on('change', 'select.woosc_button_action', function() {
