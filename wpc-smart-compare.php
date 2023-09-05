@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 5.3.1
+Version: 5.3.2
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -11,12 +11,12 @@ Domain Path: /languages/
 Requires at least: 4.0
 Tested up to: 6.1
 WC requires at least: 3.0
-WC tested up to: 7.0
+WC tested up to: 7.1
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.3.1' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.3.2' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -545,7 +545,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
                                         <tr>
                                             <th scope="row"><?php esc_html_e( 'Use icon', 'woo-smart-compare' ); ?></th>
                                             <td>
-                                                <select name="woosc_settings[button_icon]">
+                                                <select name="woosc_settings[button_icon]" class="woosc_button_icon">
                                                     <option value="left" <?php selected( $button_icon, 'left' ); ?>><?php esc_html_e( 'Icon on the left', 'woo-smart-compare' ); ?></option>
                                                     <option value="right" <?php selected( $button_icon, 'right' ); ?>><?php esc_html_e( 'Icon on the right', 'woo-smart-compare' ); ?></option>
                                                     <option value="only" <?php selected( $button_icon, 'only' ); ?>><?php esc_html_e( 'Icon only', 'woo-smart-compare' ); ?></option>
@@ -578,7 +578,8 @@ if ( ! function_exists( 'woosc_init' ) ) {
                                         <tr>
                                             <th scope="row"><?php esc_html_e( 'Action', 'woo-smart-compare' ); ?></th>
                                             <td>
-                                                <select name="woosc_settings[button_action]">
+                                                <select name="woosc_settings[button_action]"
+                                                        class="woosc_button_action">
                                                     <option value="show_bar" <?php selected( $button_action, 'show_bar' ); ?>><?php esc_html_e( 'Open comparison bar', 'woo-smart-compare' ); ?></option>
                                                     <option value="show_table" <?php selected( $button_action, 'show_table' ); ?>><?php esc_html_e( 'Open comparison table', 'woo-smart-compare' ); ?></option>
                                                     <option value="show_sidebar" <?php selected( $button_action, 'show_sidebar' ); ?>><?php esc_html_e( 'Open comparison sidebar', 'woo-smart-compare' ); ?></option>

@@ -17,16 +17,16 @@
     });
   });
 
-  $(document).on('change', 'select[name="woosc_button_action"]', function() {
+  $(document).on('change', 'select.woosc_button_action', function() {
     woosc_button_action();
   });
 
-  $(document).on('change', 'select[name="woosc_button_icon"]', function() {
+  $(document).on('change', 'select.woosc_button_icon', function() {
     woosc_button_icon();
   });
 
   function woosc_button_icon() {
-    var button_icon = $('select[name="woosc_button_icon"]').val();
+    var button_icon = $('select.woosc_button_icon').val();
 
     if (button_icon !== 'no') {
       $('.woosc-show-if-button-icon').show();
@@ -36,7 +36,7 @@
   }
 
   function woosc_button_action() {
-    var action = $('select[name="woosc_button_action"]').val();
+    var action = $('select.woosc_button_action').val();
 
     $('.woosc_button_action_hide').hide();
     $('.woosc_button_action_' + action).show();
