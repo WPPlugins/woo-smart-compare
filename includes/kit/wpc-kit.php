@@ -146,8 +146,8 @@ if ( ! class_exists( 'WPCleverKit' ) ) {
 
 		function admin_scripts( $hook ) {
 			if ( strpos( $hook, 'wpclever-kit' ) ) {
-				wp_enqueue_style( 'wpc-kit', WPC_URI . 'assets/kit/css/backend.css' );
-				wp_enqueue_script( 'wpc-kit', WPC_URI . 'assets/kit/js/backend.js', [ 'jquery' ] );
+				wp_enqueue_style( 'wpc-kit', WPC_URI . 'includes/kit/css/backend.css' );
+				wp_enqueue_script( 'wpc-kit', WPC_URI . 'includes/kit/js/backend.js', [ 'jquery' ] );
 			}
 		}
 
@@ -227,7 +227,7 @@ if ( ! class_exists( 'WPCleverKit' ) ) {
 						<div class="plugin-card <?php echo esc_attr( $_plugin['slug'] ); ?>" id="<?php echo esc_attr( $_plugin['slug'] ); ?>">
 							<div class="plugin-card-top">
 								<a href="<?php echo esc_url( $details_link ); ?>" class="thickbox">
-									<img src="<?php echo esc_url( WPC_URI . 'assets/kit/images/' . $_plugin['slug'] . '.png' ); ?>" class="plugin-icon" alt=""/>
+									<img src="<?php echo esc_url( WPC_URI . 'includes/kit/images/' . $_plugin['slug'] . '.png' ); ?>" class="plugin-icon" alt=""/>
 								</a>
 								<div class="name column-name">
 									<h3>
