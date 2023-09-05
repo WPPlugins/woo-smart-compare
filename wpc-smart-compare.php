@@ -3,13 +3,13 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 5.4.1
+Version: 5.4.2
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
 Domain Path: /languages/
 Requires at least: 4.0
-Tested up to: 6.1
+Tested up to: 6.2
 WC requires at least: 3.0
 WC tested up to: 7.5
 */
@@ -18,7 +18,7 @@ use Automattic\WooCommerce\Utilities\FeaturesUtil;
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.4.1' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.4.2' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -190,6 +190,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 
 					// shortcode
 					add_shortcode( 'woosc', [ $this, 'shortcode' ] );
+					add_shortcode( 'woosc_btn', [ $this, 'shortcode' ] );
 					add_shortcode( 'woosc_list', [ $this, 'shortcode_list' ] );
 					add_shortcode( 'woosc_quick_table', [ $this, 'shortcode_quick_table' ] );
 
