@@ -99,7 +99,7 @@ msgid "Custom fields"
 msgstr "زمینه های دلخواه"
 
 #: index.php:188 index.php:389
-msgid "You can add a maximum of {limit} products to the compare table."
+msgid "You can add a maximum of {limit} products to the comparison table."
 msgstr "می توانید حداکثر محصولات {limit} را به جدول مقایسه اضافه کنید."
 
 #: index.php:202
@@ -151,24 +151,24 @@ msgid "General"
 msgstr "کلی"
 
 #: index.php:315
-msgid "Open compare bar immediately"
+msgid "Open comparison bar immediately"
 msgstr "بلافاصله نوار مقایسه را باز کنید"
 
 #: index.php:321
 msgid ""
-"Check it if you want to open the compare bar immediately on page loaded."
+"Check it if you want to open the comparison bar immediately on page loaded."
 msgstr ""
 "اگر می خواهید نوار مقایسه را فوراً در صفحه لود شده باز کنید ، آن را بررسی "
 "کنید."
 
 #: index.php:326
-msgid "Open compare table immediately"
+msgid "Open comparison table immediately"
 msgstr "جدول مقایسه را فوراً باز کنید"
 
 #: index.php:332
 msgid ""
-"Check it if you want to open the compare table immediately when click to "
-"compare button. If not, it just add product to the compare bar."
+"Check it if you want to open the comparison table immediately when click to "
+"compare button. If not, it just add product to the comparison bar."
 msgstr ""
 "اگر می خواهید برای مقایسه دکمه مقایسه ، فوراً جدول مقایسه را باز کنید ، آن را "
 "بررسی کنید. اگر اینطور نیست ، فقط محصول را به نوار مقایسه اضافه می کنیم."
@@ -188,7 +188,7 @@ msgid "No"
 msgstr "خیر"
 
 #: index.php:350
-msgid "Hide the compare table and compare bar on the cart & checkout page?"
+msgid "Hide the comparison table and comparison bar on the cart & checkout page?"
 msgstr ""
 "جدول مقایسه را مخفی کنید و نوار مقایسه را در صفحه سبد خرید و پرداخت آن "
 "مقایسه کنید؟"
@@ -198,7 +198,7 @@ msgid "Hide if empty"
 msgstr "اگر خالی باشد مخفی شوید"
 
 #: index.php:368
-msgid "Hide the compare table and compare bar if haven't any product."
+msgid "Hide the comparison table and comparison bar if haven't any product."
 msgstr "اگر هیچ محصولی ندارید ، جدول مقایسه را مخفی کنید و نوار مقایسه کنید."
 
 #: index.php:373
@@ -206,7 +206,7 @@ msgid "Limit"
 msgstr "محدودیت"
 
 #: index.php:378
-msgid "The maximum of products can be added to the compare table."
+msgid "The maximum of products can be added to the comparison table."
 msgstr "حداکثر محصولات را می توان به جدول مقایسه اضافه کرد."
 
 #: index.php:383
@@ -222,7 +222,7 @@ msgstr ""
 "می خواهید از متن پیش فرض استفاده کنید ، خالی بگذارید و قابل ترجمه است."
 
 #: index.php:396
-msgid "Compare page"
+msgid "Comparison page"
 msgstr "صفحه مقایسه"
 
 #: index.php:401
@@ -230,7 +230,7 @@ msgid "Choose a page"
 msgstr "یک صفحه را انتخاب کنید"
 
 #: index.php:405
-msgid "Add shortcode %s to display the compare table on this page."
+msgid "Add shortcode %s to display the comparison table on this page."
 msgstr "برای نمایش جدول مقایسه در این صفحه ، کد کوتاه %s را اضافه کنید."
 
 #: index.php:410
@@ -243,8 +243,8 @@ msgstr "کلاس دکمه یا شناسه"
 
 #: index.php:416
 msgid ""
-"The class or id of the button, when clicking on this button the compare page "
-"or compare table will be opened."
+"The class or id of the button, when clicking on this button the comparison page "
+"or comparison table will be opened."
 msgstr ""
 "کلاس یا شناسه این دکمه ، هنگام کلیک کردن روی این دکمه صفحه مقایسه یا جدول "
 "مقایسه باز خواهد شد."
@@ -270,7 +270,7 @@ msgid "Action when clicking on the \"custom button\"."
 msgstr "هنگام کلیک بر روی \"دکمه دلخواه\" اقدام کنید."
 
 #: index.php:440
-msgid "Compare table"
+msgid "Comparison table"
 msgstr "جدول مقایسه کنید"
 
 #: index.php:447
@@ -279,7 +279,7 @@ msgstr "زمینه ها"
 
 #: index.php:469
 msgid ""
-"Please choose the fields you want to show on the compare table. You also can "
+"Please choose the fields you want to show on the comparison table. You also can "
 "drag/drop to rearrange these fields."
 msgstr ""
 "لطفاً زمینه هایی را که می خواهید در جدول مقایسه نشان دهید ، انتخاب کنید. "
@@ -287,7 +287,7 @@ msgstr ""
 
 #: index.php:494
 msgid ""
-"Please choose the attributes you want to show on the compare table. You also "
+"Please choose the attributes you want to show on the comparison table. You also "
 "can drag/drop to rearrange these attributes."
 msgstr ""
 "لطفاً صفاتی را که می خواهید در جدول مقایسه نشان دهید ، انتخاب کنید. همچنین می "
@@ -326,7 +326,7 @@ msgid "Close button"
 msgstr "دکمه بستن"
 
 #: index.php:587
-msgid "Enable the close button at top-right conner of compare table?"
+msgid "Enable the close button at top-right conner of comparison table?"
 msgstr "دکمه بستن را در گوشه بالا سمت راست جدول مقایسه فعال کنید؟"
 
 #: index.php:593
@@ -451,11 +451,11 @@ msgid "Do you want to remove product when clicking again?"
 msgstr "آیا می خواهید هنگام کلیک دوباره محصول را حذف کنید؟"
 
 #: index.php:759
-msgid "Compare bar"
+msgid "Comparison bar"
 msgstr "مقایسه نوار"
 
 #: index.php:762
-msgid "Settings for the compare bar."
+msgid "Settings for the comparison bar."
 msgstr "تنظیمات نوار مقایسه."
 
 #: index.php:766
@@ -500,7 +500,7 @@ msgid "Background color"
 msgstr "رنگ پس زمینه"
 
 #: index.php:837
-msgid "Choose the background color for the compare bar, default %s"
+msgid "Choose the background color for the comparison bar, default %s"
 msgstr "رنگ پس زمینه را برای نوار مقایسه ، پیش فرض %s انتخاب کنید"
 
 #: index.php:842
@@ -512,7 +512,7 @@ msgid "Button color"
 msgstr "رنگ دکمه"
 
 #: index.php:862
-msgid "Choose the color for the button on compare bar, default %s"
+msgid "Choose the color for the button on comparison bar, default %s"
 msgstr "رنگ را برای دکمه نوار مقایسه ، پیش فرض %sانتخاب کنید"
 
 #: index.php:867
@@ -581,7 +581,7 @@ msgid "Out of stock"
 msgstr "محصولات بدون موجودی"
 
 #: index.php:1156
-msgid "No products in the compare table."
+msgid "No products in the comparison table."
 msgstr "هیچ محصولی در جدول مقایسه نیست."
 
 #: index.php:1207

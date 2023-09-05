@@ -99,7 +99,7 @@ msgid "Custom fields"
 msgstr "Настраиваемые поля"
 
 #: index.php:193 index.php:392
-msgid "You can add a maximum of {limit} products to the compare table."
+msgid "You can add a maximum of {limit} products to the comparison table."
 msgstr "Вы можете добавить максимум {limit} товаров в таблицу сравнения."
 
 #: index.php:207
@@ -151,22 +151,22 @@ msgid "General"
 msgstr "Общее"
 
 #: index.php:318
-msgid "Open compare bar immediately"
+msgid "Open comparison bar immediately"
 msgstr "Сразу открыть панель сравнения"
 
 #: index.php:324
 msgid ""
-"Check it if you want to open the compare bar immediately on page loaded."
+"Check it if you want to open the comparison bar immediately on page loaded."
 msgstr "Включите, если нужно показать панель сравнения при загрузке страницы."
 
 #: index.php:329
-msgid "Open compare table immediately"
+msgid "Open comparison table immediately"
 msgstr "Сразу открыть таблицу сравнения"
 
 #: index.php:335
 msgid ""
-"Check it if you want to open the compare table immediately when click to "
-"compare button. If not, it just add product to the compare bar."
+"Check it if you want to open the comparison table immediately when click to "
+"compare button. If not, it just add product to the comparison bar."
 msgstr ""
 "Включите, если нужно открывать таблицу сравнения при нажатии кнопки "
 "сравнения. Выключите, что бы добавить товар в панель сравнения."
@@ -186,7 +186,7 @@ msgid "No"
 msgstr "Нет"
 
 #: index.php:353
-msgid "Hide the compare table and compare bar on the cart & checkout page?"
+msgid "Hide the comparison table and comparison bar on the cart & checkout page?"
 msgstr ""
 "Скрывать панель и таблицу сравнения в корзине и странице оформления заказа?"
 
@@ -195,7 +195,7 @@ msgid "Hide if empty"
 msgstr "Скрыть, если пусто"
 
 #: index.php:371
-msgid "Hide the compare table and compare bar if haven't any product."
+msgid "Hide the comparison table and comparison bar if haven't any product."
 msgstr "Скрыть таблицу и панель сравнения если в них нет товаров."
 
 #: index.php:376
@@ -203,7 +203,7 @@ msgid "Limit"
 msgstr "Лимит"
 
 #: index.php:381
-msgid "The maximum of products can be added to the compare table."
+msgid "The maximum of products can be added to the comparison table."
 msgstr "Максимально допустимое число товаров в таблице сравнения"
 
 #: index.php:386
@@ -220,7 +220,7 @@ msgstr ""
 "использовать текст по-умолчанию."
 
 #: index.php:399
-msgid "Compare page"
+msgid "Comparison page"
 msgstr "Страница сравнения"
 
 #: index.php:404
@@ -228,7 +228,7 @@ msgid "Choose a page"
 msgstr "Выберите страницу"
 
 #: index.php:408
-msgid "Add shortcode %s to display the compare table on this page."
+msgid "Add shortcode %s to display the comparison table on this page."
 msgstr "Добавьте шорткод %s для показа таблицы сравнения на этой страницу."
 
 #: index.php:413
@@ -241,8 +241,8 @@ msgstr "CSS-класс или id кнопки"
 
 #: index.php:419
 msgid ""
-"The class or id of the button, when clicking on this button the compare page "
-"or compare table will be opened."
+"The class or id of the button, when clicking on this button the comparison page "
+"or comparison table will be opened."
 msgstr ""
 "CSS-класс или id кнопки, для случая, когда по ней щелкают на странице "
 "сравнения или для открытия таблицы сравнения."
@@ -268,7 +268,7 @@ msgid "Action when clicking on the \"custom button\"."
 msgstr "Действие по щелчку на \"настраиваемой кнопке\""
 
 #: index.php:443
-msgid "Compare table"
+msgid "Comparison table"
 msgstr "Таблица сравнения"
 
 #: index.php:450
@@ -277,7 +277,7 @@ msgstr "Поля"
 
 #: index.php:472
 msgid ""
-"Please choose the fields you want to show on the compare table. You also can "
+"Please choose the fields you want to show on the comparison table. You also can "
 "drag/drop to rearrange these fields."
 msgstr ""
 "Выберите поля, которые нужно показать в таблице сравнения. Так же можно их "
@@ -285,7 +285,7 @@ msgstr ""
 
 #: index.php:497
 msgid ""
-"Please choose the attributes you want to show on the compare table. You also "
+"Please choose the attributes you want to show on the comparison table. You also "
 "can drag/drop to rearrange these attributes."
 msgstr ""
 "Укажите, какие атрибуты показывать в таблице сравнения. Так же можно задать "
@@ -324,7 +324,7 @@ msgid "Close button"
 msgstr "Кнопка закрытия"
 
 #: index.php:580
-msgid "Enable the close button at top-right conner of compare table?"
+msgid "Enable the close button at top-right conner of comparison table?"
 msgstr "Включить кнопку закрытия в правом верхнем углу таблицы сравнения?"
 
 #: index.php:586
@@ -444,11 +444,11 @@ msgid "Do you want to remove product when clicking again?"
 msgstr "Нужно удалить товар при повторном щелчке?"
 
 #: index.php:752
-msgid "Compare bar"
+msgid "Comparison bar"
 msgstr "Панель сравнения"
 
 #: index.php:755
-msgid "Settings for the compare bar."
+msgid "Settings for the comparison bar."
 msgstr "Настройки панели сравнения"
 
 #: index.php:759
@@ -490,7 +490,7 @@ msgid "Background color"
 msgstr "Цвет заднего фона"
 
 #: index.php:830
-msgid "Choose the background color for the compare bar, default %s"
+msgid "Choose the background color for the comparison bar, default %s"
 msgstr "Выберите цвет фона для панели сравнения, по-умолчанию \"%s\""
 
 #: index.php:835
@@ -502,7 +502,7 @@ msgid "Button color"
 msgstr "Цвет кнопки"
 
 #: index.php:855
-msgid "Choose the color for the button on compare bar, default %s"
+msgid "Choose the color for the button on comparison bar, default %s"
 msgstr "Выберите цвет кнопки на панели сравнения, по-умолчанию \"%s\""
 
 #: index.php:860
@@ -570,7 +570,7 @@ msgid "Out of stock"
 msgstr "Нет в наличии"
 
 #: index.php:1213
-msgid "No products in the compare table."
+msgid "No products in the comparison table."
 msgstr "Нет товаров в таблице сравнения."
 
 #: index.php:1264

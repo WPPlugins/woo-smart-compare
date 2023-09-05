@@ -21,16 +21,16 @@ msgstr ""
 "X-Generator: Loco - https://localise.biz/"
 
 #: woo-smart-compare-premium/index.php:403
-msgid "Open compare bar immediately"
+msgid "Open comparison bar immediately"
 msgstr "Mở thanh so sánh"
 
 #: woo-smart-compare-premium/index.php:409
 msgid ""
-"Check it if you want to open the compare bar immediately when page load."
+"Check it if you want to open the comparison bar immediately when page load."
 msgstr "Chọn mục này nếu bạn muốn mở thanh so sánh ngay khi tải trang."
 
 #: woo-smart-compare-premium/index.php:414
-msgid "Open compare table immediately"
+msgid "Open comparison table immediately"
 msgstr "Mở bảng so sánh"
 
 #: woo-smart-compare-premium/index.php:81
@@ -216,7 +216,7 @@ msgstr "Tùy chọn so sánh"
 
 #: woo-smart-compare-premium/index.php:357
 msgid ""
-"Please choose the fields you want to show on the compare table. You also can "
+"Please choose the fields you want to show on the comparison table. You also can "
 "drag/drop to rearrange these fields."
 msgstr ""
 "Hãy lựa chọn các thông tin bạn muốn so sánh. Bạn có thể kéo/thả để sắp xếp "
@@ -239,13 +239,13 @@ msgid "Display Settings"
 msgstr "Tùy chọn hiển thị"
 
 #: woo-smart-compare-premium/index.php:400
-msgid "Settings for the interface of compare bar and compare table."
+msgid "Settings for the interface of comparison bar and comparison table."
 msgstr "Tùy chọn cho giao diện hiển thị của bảng so sánh."
 
 #: woo-smart-compare-premium/index.php:420
 msgid ""
-"Check it if you want to open the compare table immediately when click to "
-"compare button. If not, it just add product to the compare bar."
+"Check it if you want to open the comparison table immediately when click to "
+"compare button. If not, it just add product to the comparison bar."
 msgstr ""
 "Chọn mục này nếu bạn muốn mở bảng so sánh ngay khi nhấn vào nút so sánh. Nếu "
 "không, chỉ có thanh so sánh được hiển thị."
@@ -263,7 +263,7 @@ msgid "Bar background color"
 msgstr "Màu nền của thanh so sánh"
 
 #: woo-smart-compare-premium/index.php:448
-msgid "Choose the background color for the compare bar, default %s"
+msgid "Choose the background color for the comparison bar, default %s"
 msgstr "Chọn màu nền cho thanh so sánh, mặc định %s"
 
 #: woo-smart-compare-premium/index.php:453
@@ -279,7 +279,7 @@ msgid "Bar button color"
 msgstr "Màu của nút so sánh"
 
 #: woo-smart-compare-premium/index.php:470
-msgid "Choose the color for the button on compare bar, default %s"
+msgid "Choose the color for the button on comparison bar, default %s"
 msgstr "Chọn màu nền cho nút so sánh, mặc định %s"
 
 #: woo-smart-compare-premium/index.php:475
@@ -324,5 +324,5 @@ msgid "Out of stock"
 msgstr "Hết hàng"
 
 #: woo-smart-compare-premium/index.php:643
-msgid "Have no product in the compare table."
+msgid "Have no product in the comparison table."
 msgstr "Không có sản phẩm nào."

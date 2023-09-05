@@ -1439,3 +1439,31 @@ body.woocommerce-cart .woosc-hide-checkout, body.woocommerce-checkout .woosc-hid
     -o-transition: all 0.5s;
     transition: all 0.5s;
 }
+
+/* Quick Table */
+
+.woosc-quick-table .woosc-quick-table-products {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.woosc-quick-table .woosc_table thead .woosc-remove, .woosc-quick-table .woosc_table thead .woosc-table-settings {
+    display: none;
+}
+
+.woosc-quick-table .woosc_table th, .woosc-quick-table .woosc_table td {
+    min-width: 300px;
+    background-color: #ffffff;
+}
+
+.woosc-quick-table .woosc_table th.th-label, .woosc-quick-table .woosc_table td.td-label {
+    min-width: 160px;
+}
+
+.woosc-quick-table .woosc_table th, .woosc-quick-table .woosc_table tr:nth-child(2n) td {
+    background-color: #fbfbfb;
+}
+
+.woosc-quick-table.label-column-no .woosc_table .th-label, .woosc-quick-table.label-column-no .woosc_table .td-label {
+    display: none;
+}

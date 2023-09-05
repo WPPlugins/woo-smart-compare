@@ -3,6 +3,7 @@
 (function($) {
   var woosc_timer = 0;
 
+  // ready
   $(function() {
     woosc_load_color();
     woosc_change_count('first');
@@ -28,6 +29,13 @@
         notification_class: 'notiny-theme-woosc',
       });
     }
+
+    woosc_quick_table();
+  });
+
+  // resize
+  $(window).resize(function() {
+    woosc_quick_table();
   });
 
   // quick view
@@ -307,7 +315,7 @@
     woosc_check_buttons();
   });
 
-  // compare bar button
+  // bar button
   $(document).on('click touch', '.woosc-bar-btn', function(e) {
     e.preventDefault();
 
@@ -318,7 +326,7 @@
     woosc_toggle_table();
   });
 
-  // close compare
+  // close
   $(document).on('click touch', function(e) {
     if ((
         (woosc_vars.click_outside === 'yes') ||
@@ -398,7 +406,7 @@
       e.preventDefault();
 
       if (woosc_vars.open_button_action === 'open_page') {
-        // open compare page
+        // open page
         if ((woosc_vars.page_url !== '') && (woosc_vars.page_url !== '#')) {
           window.location.href = woosc_vars.page_url;
         }
@@ -414,7 +422,7 @@
         }
 
         if (woosc_vars.open_button_action === 'open_sidebar') {
-          // open compare sidebar
+          // open sidebar
           if (!$('.woosc-sidebar-items').
               hasClass('woosc-sidebar-items-loaded')) {
             woosc_load_data('sidebar');
@@ -444,7 +452,7 @@
         if (woosc_vars.menu_action === 'open_sidebar') {
           e.preventDefault();
 
-          // open compare sidebar
+          // open sidebar
           if (!$('.woosc-sidebar-items').
               hasClass('woosc-sidebar-items-loaded')) {
             woosc_load_data('sidebar');
@@ -765,6 +773,25 @@
         }
       }
     });
+  }
+
+  function woosc_quick_table() {
+    let ww = $(window).width();
+
+    if (ww >= 1024) {
+      $('.woosc-quick-table .woosc_table').
+          tableHeadFixer({'head': false, left: 2});
+    }
+
+    if (ww >= 768 && ww < 1024) {
+      $('.woosc-quick-table .woosc_table').
+          tableHeadFixer({'head': false, left: 1});
+    }
+
+    if (ww < 768) {
+      $('.woosc-quick-table .woosc_table').
+          tableHeadFixer({'head': false, left: 0});
+    }
   }
 
   function woosc_open_bar() {

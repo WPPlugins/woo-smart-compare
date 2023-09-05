@@ -3,8 +3,8 @@ Contributors: wpclever
 Donate link: https://wpclever.net
 Tags: woocommerce, woo, wpc, smart, compare, product-compare, smart-compare
 Requires at least: 4.0
-Tested up to: 6.0
-Stable tag: 5.2.1
+Tested up to: 6.1
+Stable tag: 5.3.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,6 +25,10 @@ Curious about how WPC Smart Compare works? Visit our [live demo 01](https://demo
 - Switch between horizontal and vertical view of comparison table (coming soon)
 - Adjust the visibility of Compare button for products in selected categories
 - Save login data for registered/subscribed users (same function as the Wishlist plugin)
+- Automatically prompt related products when searching for items in the comparison table
+- Prompt new products instantly when the table is empty or no related products found
+- Enable/disable Quick Comparison Table for related products
+- Customize the position of Quick Comparison Table on single product pages
 - Add new products to the comparison list instantly by pressing the search button
 - Fully responsive & mobile friendly view on any touch devices
 - Dynamic comparison table: sticky first column & row
@@ -88,6 +92,9 @@ Example:
 `echo do_shortcode('[woosc id="99"]');`
 
 == Changelog ==
+
+= 5.3.0 =
+* Added: Quick comparison table on single product page
 
 = 5.2.1 =
 * Added: Show related products as default when opening the search popup
