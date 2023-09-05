@@ -144,9 +144,11 @@ if ( ! class_exists( 'WPCleverKit' ) ) {
 			add_action( 'admin_menu', [ $this, 'admin_menu' ] );
 		}
 
-		function admin_scripts() {
-			wp_enqueue_style( 'wpc-kit', WPC_URI . 'assets/kit/css/backend.css' );
-			wp_enqueue_script( 'wpc-kit', WPC_URI . 'assets/kit/js/backend.js', [ 'jquery' ] );
+		function admin_scripts( $hook ) {
+			if ( strpos( $hook, 'wpclever-kit' ) ) {
+				wp_enqueue_style( 'wpc-kit', WPC_URI . 'assets/kit/css/backend.css' );
+				wp_enqueue_script( 'wpc-kit', WPC_URI . 'assets/kit/js/backend.js', [ 'jquery' ] );
+			}
 		}
 
 		function admin_menu() {

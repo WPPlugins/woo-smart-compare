@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 5.4.2
+Version: 5.4.3
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -11,14 +11,14 @@ Domain Path: /languages/
 Requires at least: 4.0
 Tested up to: 6.2
 WC requires at least: 3.0
-WC tested up to: 7.5
+WC tested up to: 7.6
 */
 
 use Automattic\WooCommerce\Utilities\FeaturesUtil;
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.4.2' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.4.3' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -101,6 +101,12 @@ if ( ! function_exists( 'woosc_init' ) ) {
 
 					// menu items
 					add_filter( 'wp_nav_menu_items', [ $this, 'nav_menu_items' ], 99, 2 );
+
+					// my account
+					if ( self::get_setting( 'page_myaccount', 'yes' ) === 'yes' ) {
+						add_filter( 'woocommerce_account_menu_items', [ $this, 'account_items' ], 99 );
+						add_action( 'woocommerce_account_compare_endpoint', [ $this, 'account_endpoint' ], 99 );
+					}
 
 					// quick table
 					if ( self::get_setting( 'quick_table_enable', 'yes' ) === 'yes' ) {
@@ -188,9 +194,14 @@ if ( ! function_exists( 'woosc_init' ) ) {
 						}
 					}
 
+					// my account page
+					if ( self::get_setting( 'page_myaccount', 'yes' ) === 'yes' ) {
+						add_rewrite_endpoint( 'compare', EP_PAGES );
+					}
+
 					// shortcode
-					add_shortcode( 'woosc', [ $this, 'shortcode' ] );
-					add_shortcode( 'woosc_btn', [ $this, 'shortcode' ] );
+					add_shortcode( 'woosc', [ $this, 'shortcode_btn' ] );
+					add_shortcode( 'woosc_btn', [ $this, 'shortcode_btn' ] );
 					add_shortcode( 'woosc_list', [ $this, 'shortcode_list' ] );
 					add_shortcode( 'woosc_quick_table', [ $this, 'shortcode_quick_table' ] );
 
@@ -486,6 +497,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 								$quick_table_enable   = self::get_setting( 'quick_table_enable', 'yes' );
 								$quick_table_position = self::get_setting( 'quick_table_position', 'above_related' );
 								$quick_table_label    = self::get_setting( 'quick_table_label', 'no' );
+								$page_myaccount       = self::get_setting( 'page_myaccount', 'yes' );
 								$menu_action          = self::get_setting( 'menu_action', 'open_popup' );
 								$open_button_action   = self::get_setting( 'open_button_action', 'open_popup' );
 								?>
@@ -1116,6 +1128,15 @@ if ( ! function_exists( 'woosc_init' ) ) {
 													<option value="open_sidebar" <?php selected( $menu_action, 'open_sidebar' ); ?>><?php esc_html_e( 'Open comparison sidebar', 'woo-smart-compare' ); ?></option>
 												</select>
 												<span class="description"><?php esc_html_e( 'Action when clicking on the "compare menu".', 'woo-smart-compare' ); ?></span>
+											</td>
+										</tr>
+										<tr>
+											<th scope="row"><?php esc_html_e( 'Add Comparison page to My Account', 'woo-smart-compare' ); ?></th>
+											<td>
+												<select name="woosc_settings[page_myaccount]">
+													<option value="yes" <?php selected( $page_myaccount, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
+													<option value="no" <?php selected( $page_myaccount, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
+												</select>
 											</td>
 										</tr>
 										<tr>
@@ -1875,7 +1896,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 
 					setcookie( $cookie, implode( ',', $user_products ), time() + 604800, '/' );
 
-					// redirect to wishlist page
+					// redirect to compare page
 					wp_safe_redirect( self::get_page_url() );
 				}
 
@@ -1965,7 +1986,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					echo do_shortcode( '[woosc]' );
 				}
 
-				function shortcode( $attrs ) {
+				function shortcode_btn( $attrs ) {
 					$output = $product_name = $product_image = '';
 
 					$attrs = shortcode_atts( [
@@ -1976,7 +1997,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					if ( ! $attrs['id'] ) {
 						global $product;
 
-						if ( $product ) {
+						if ( $product && is_a( $product, 'WC_Product' ) ) {
 							$attrs['id']      = $product->get_id();
 							$product_name     = $product->get_name();
 							$product_image_id = $product->get_image_id();
@@ -2274,6 +2295,29 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					}
 
 					return $items;
+				}
+
+				function account_items( $items ) {
+					if ( isset( $items['customer-logout'] ) ) {
+						$logout = $items['customer-logout'];
+						unset( $items['customer-logout'] );
+					} else {
+						$logout = '';
+					}
+
+					if ( ! isset( $items['compare'] ) ) {
+						$items['compare'] = apply_filters( 'woosc_myaccount_compare_label', esc_html__( 'Compare', 'woo-smart-compare' ) );
+					}
+
+					if ( $logout ) {
+						$items['customer-logout'] = $logout;
+					}
+
+					return $items;
+				}
+
+				function account_endpoint() {
+					echo apply_filters( 'woosc_myaccount_compare_content', do_shortcode( '[woosc_list]' ) );
 				}
 
 				function show_quick_table() {
