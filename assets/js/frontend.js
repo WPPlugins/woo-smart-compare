@@ -35,7 +35,14 @@
       on('click touch', '.woosc_table .woosq-btn, .woosc_table .woosq-link',
           function(e) {
             e.preventDefault();
-            woosc_close_table();
+            woosc_close();
+          });
+
+  $(document).
+      on('click touch', '.woosc-sidebar .woosq-btn, .woosc-sidebar .woosq-link',
+          function(e) {
+            e.preventDefault();
+            woosc_close_sidebar();
           });
 
   // settings
@@ -235,6 +242,11 @@
         woosc_load_data('bar');
       }
     }
+
+    if (woosc_vars.button_action === 'show_sidebar') {
+      woosc_load_data('sidebar');
+      woosc_open_sidebar();
+    }
   });
 
   // remove on popup
@@ -261,6 +273,16 @@
             woosc_remove_product(product_id);
             location.reload();
           });
+
+  // remove on sidebar
+  $(document).on('click touch', '.woosc-sidebar-item-remove', function(e) {
+    e.preventDefault();
+    var product_id = $(this).closest('.woosc-sidebar-item').attr('data-id');
+
+    woosc_remove_product(product_id);
+    $(this).closest('.woosc-sidebar-item').slideUp();
+    woosc_check_buttons();
+  });
 
   // compare bar button
   $(document).on('click touch', '.woosc-bar-btn', function(e) {
@@ -294,6 +316,8 @@
     ) && (
         $(e.target).closest('.woosc-menu a').length === 0
     ) && (
+        $(e.target).closest('.woosc-sidebar-compare-btn').length === 0
+    ) && (
         (
             woosc_vars.open_button === ''
         ) || (
@@ -304,26 +328,31 @@
     }
   });
 
+  // close sidebar
+  $(document).on('click touch', '.woosc-area-open-sidebar', function(e) {
+    if (($(e.target).closest('.woosc-sidebar').length === 0)) {
+      woosc_close_sidebar();
+    }
+  });
+
+  $(document).
+      on('click touch', '.woosc-sidebar-close, .woosc-sidebar-continue',
+          function(e) {
+            woosc_close_sidebar();
+          });
+
+  // let compare
+  $(document).on('click touch', '.woosc-sidebar-compare-btn', function(e) {
+    e.preventDefault();
+    woosc_close_sidebar();
+    woosc_toggle();
+  });
+
   // close
   $(document).on('click touch', '#woosc-table-close', function(e) {
     e.preventDefault();
     woosc_close_table();
   });
-
-  // open button
-  if (woosc_vars.open_button !== '') {
-    $(document).on('click touch', woosc_vars.open_button, function(e) {
-      if ((woosc_vars.open_button_action === 'open_page') &&
-          (woosc_vars.page_url !== '') && (woosc_vars.page_url !== '#')) {
-        // open compare page
-        window.location.href = woosc_vars.page_url;
-      } else {
-        e.preventDefault();
-        // open compare popup
-        woosc_toggle();
-      }
-    });
-  }
 
   // change settings
   $(document).on('change', '.woosc-settings-field', function() {
@@ -340,6 +369,40 @@
     woosc_hide_similarities();
   });
 
+  // open button
+  if (woosc_vars.open_button !== '') {
+    $(document).on('click touch', woosc_vars.open_button, function(e) {
+      e.preventDefault();
+
+      if (woosc_vars.open_button_action === 'open_page') {
+        // open compare page
+        if ((woosc_vars.page_url !== '') && (woosc_vars.page_url !== '#')) {
+          window.location.href = woosc_vars.page_url;
+        }
+      } else {
+        if (woosc_vars.open_button_action === 'open_popup') {
+          // open compare popup
+          if (!$('.woosc-table-items').hasClass('woosc-table-items-loaded')) {
+            woosc_load_data('table');
+          }
+
+          woosc_open_bar();
+          woosc_open_table();
+        }
+
+        if (woosc_vars.open_button_action === 'open_sidebar') {
+          // open compare sidebar
+          if (!$('.woosc-sidebar-items').
+              hasClass('woosc-sidebar-items-loaded')) {
+            woosc_load_data('sidebar');
+          }
+
+          woosc_open_sidebar();
+        }
+      }
+    });
+  }
+
   // menu item
   $(document).
       on('click touch', '.woosc-menu-item a, .woosc-menu a', function(e) {
@@ -353,6 +416,18 @@
 
           woosc_open_bar();
           woosc_open_table();
+        }
+
+        if (woosc_vars.menu_action === 'open_sidebar') {
+          e.preventDefault();
+
+          // open compare sidebar
+          if (!$('.woosc-sidebar-items').
+              hasClass('woosc-sidebar-items-loaded')) {
+            woosc_load_data('sidebar');
+          }
+
+          woosc_open_sidebar();
         }
       });
 
@@ -596,12 +671,21 @@
       get_data: get_data,
     };
 
-    $('.woosc-table-inner').addClass('woosc-loading');
+    if (get_data === 'table') {
+      $('.woosc-table-inner').addClass('woosc-loading');
+    }
+
+    if (get_data === 'sidebar') {
+      $('.woosc-sidebar').addClass('woosc-loading');
+    }
 
     $.post(woosc_vars.ajax_url, data, function(response) {
-      $('.woosc-bar-items').
-          html(response.bar).
-          addClass('woosc-bar-items-loaded');
+      if (get_data === 'bar' || get_data === 'table') {
+        // load bar
+        $('.woosc-bar-items').
+            html(response.bar).
+            addClass('woosc-bar-items-loaded');
+      }
 
       if (get_data === 'table') {
         // load table
@@ -637,10 +721,24 @@
         woosc_hide_similarities();
         woosc_highlight_differences();
       }
+
+      if (get_data === 'sidebar') {
+        // load sidebar
+        $('.woosc-sidebar-items').
+            html(response.sidebar).
+            addClass('woosc-sidebar-items-loaded');
+        $('.woosc-sidebar').removeClass('woosc-loading');
+
+        if (woosc_vars.scrollbar === 'yes') {
+          $('.woosc-sidebar-items').perfectScrollbar({theme: 'wpc'});
+        }
+      }
     });
   }
 
   function woosc_open_bar() {
+    woosc_close_sidebar();
+
     $('#woosc-area').addClass('woosc-area-open-bar');
     $('.woosc-bar').addClass('woosc-bar-open');
 
@@ -661,7 +759,26 @@
     $(document.body).trigger('woosc_bar_close');
   }
 
+  function woosc_open_sidebar() {
+    woosc_close_bar();
+    woosc_close_table();
+
+    $('#woosc-area').addClass('woosc-area-open-sidebar');
+    $('.woosc-sidebar').addClass('woosc-sidebar-open');
+
+    $(document.body).trigger('woosc_sidebar_open');
+  }
+
+  function woosc_close_sidebar() {
+    $('#woosc-area').removeClass('woosc-area-open-sidebar');
+    $('.woosc-sidebar').removeClass('woosc-sidebar-open');
+
+    $(document.body).trigger('woosc_sidebar_close');
+  }
+
   function woosc_open_table() {
+    woosc_close_sidebar();
+
     $('#woosc-area').addClass('woosc-area-open-table');
     $('.woosc-table').addClass('woosc-table-open');
     $('.woosc-bar-btn').addClass('woosc-bar-btn-open');
@@ -757,8 +874,10 @@
 
     $('#woosc-area').attr('data-count', count);
     $('.woosc-bar').attr('data-count', count);
+    $('.woosc-sidebar-count').html(' (' + count + ')');
 
     $('.woosc-bar-items').removeClass('woosc-bar-items-loaded');
+    $('.woosc-sidebar-items').removeClass('woosc-sidebar-items-loaded');
     $('.woosc-table-items').removeClass('woosc-table-items-loaded');
 
     $(document.body).trigger('woosc_change_count', [count]);
