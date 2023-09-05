@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 5.1.3
+Version: 5.1.4
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -16,7 +16,7 @@ WC tested up to: 6.7
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.1.3' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.1.4' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -76,6 +76,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					add_action( 'template_redirect', array( $this, 'add_by_link' ) );
 
 					// settings page
+					add_action( 'admin_init', array( $this, 'register_settings' ) );
 					add_action( 'admin_menu', array( $this, 'admin_menu' ) );
 
 					// settings link
@@ -311,6 +312,54 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					return (array) $links;
 				}
 
+				function register_settings() {
+					// settings
+					register_setting( 'woosc_settings', 'woosc_open_button' );
+					register_setting( 'woosc_settings', 'woosc_open_button_action' );
+					register_setting( 'woosc_settings', 'woosc_button_type' );
+					register_setting( 'woosc_settings', 'woosc_button_action' );
+					register_setting( 'woosc_settings', 'woosc_message_position' );
+					register_setting( 'woosc_settings', 'woosc_sidebar_position' );
+					register_setting( 'woosc_settings', 'woosc_button_text_change' );
+					register_setting( 'woosc_settings', 'woosc_button_class' );
+					register_setting( 'woosc_settings', 'woosc_button_archive' );
+					register_setting( 'woosc_settings', 'woosc_button_single' );
+					register_setting( 'woosc_settings', 'woosc_open_bar_immediately' );
+					register_setting( 'woosc_settings', 'woosc_hide_checkout' );
+					register_setting( 'woosc_settings', 'woosc_click_again' );
+					register_setting( 'woosc_settings', 'woosc_close_button' );
+					register_setting( 'woosc_settings', 'woosc_hide_empty' );
+					register_setting( 'woosc_settings', 'woosc_bar_bubble' );
+					register_setting( 'woosc_settings', 'woosc_bar_share' );
+					register_setting( 'woosc_settings', 'woosc_bar_add' );
+					register_setting( 'woosc_settings', 'woosc_bar_remove' );
+					register_setting( 'woosc_settings', 'woosc_bar_bg_color' );
+					register_setting( 'woosc_settings', 'woosc_bar_btn_color' );
+					register_setting( 'woosc_settings', 'woosc_bar_pos' );
+					register_setting( 'woosc_settings', 'woosc_bar_align' );
+					register_setting( 'woosc_settings', 'woosc_click_outside' );
+					register_setting( 'woosc_settings', 'woosc_limit' );
+					register_setting( 'woosc_settings', 'woosc_page_id' );
+					register_setting( 'woosc_settings', 'woosc_fields' );
+					register_setting( 'woosc_settings', 'woosc_attributes' );
+					register_setting( 'woosc_settings', 'woosc_custom_attributes' );
+					register_setting( 'woosc_settings', 'woosc_custom_fields' );
+					register_setting( 'woosc_settings', 'woosc_image_size' );
+					register_setting( 'woosc_settings', 'woosc_link' );
+					register_setting( 'woosc_settings', 'woosc_table_settings' );
+					register_setting( 'woosc_settings', 'woosc_remove' );
+					register_setting( 'woosc_settings', 'woosc_freeze_column' );
+					register_setting( 'woosc_settings', 'woosc_freeze_row' );
+					register_setting( 'woosc_settings', 'woosc_perfect_scrollbar' );
+					register_setting( 'woosc_settings', 'woosc_search_count' );
+					register_setting( 'woosc_settings', 'woosc_search_cats' );
+					register_setting( 'woosc_settings', 'woosc_menus' );
+					register_setting( 'woosc_settings', 'woosc_menu_action' );
+
+					// localization
+					register_setting( 'woosc_localization', 'woosc_localization' );
+				}
+
 				function admin_menu() {
 					add_submenu_page( 'wpclever', esc_html__( 'WPC Smart Compare', 'woo-smart-compare' ), esc_html__( 'Smart Compare', 'woo-smart-compare' ), 'manage_options', 'wpclever-woosc', array(
 						$this,
@@ -336,6 +385,13 @@ if ( ! function_exists( 'woosc_init' ) ) {
                                      target="_blank"><?php esc_html_e( 'Discussion', 'woo-smart-compare' ); ?></a>
                             </p>
                         </div>
+						<?php if ( isset( $_GET['settings-updated'] ) && $_GET['settings-updated'] ) {
+							flush_rewrite_rules();
+							?>
+                            <div class="notice notice-success is-dismissible">
+                                <p><?php esc_html_e( 'Settings updated.', 'woo-smart-compare' ); ?></p>
+                            </div>
+						<?php } ?>
                         <div class="wpclever_settings_page_nav">
                             <h2 class="nav-tab-wrapper">
                                 <a href="<?php echo admin_url( 'admin.php?page=wpclever-woosc&tab=settings' ); ?>"
@@ -357,13 +413,8 @@ if ( ! function_exists( 'woosc_init' ) ) {
                             </h2>
                         </div>
                         <div class="wpclever_settings_page_content">
-							<?php if ( $active_tab === 'settings' ) {
-								if ( isset( $_REQUEST['settings-updated'] ) && $_REQUEST['settings-updated'] === 'true' ) {
-									flush_rewrite_rules();
-								}
-								?>
+							<?php if ( $active_tab === 'settings' ) { ?>
                                 <form method="post" action="options.php">
-									<?php wp_nonce_field( 'update-options' ); ?>
                                     <table class="form-table">
                                         <tr class="heading">
                                             <th colspan="2">
@@ -1065,18 +1116,14 @@ if ( ! function_exists( 'woosc_init' ) ) {
                                         </tr>
                                         <tr class="submit">
                                             <th colspan="2">
-                                                <input type="submit" name="submit" class="button button-primary"
-                                                       value="<?php esc_html_e( 'Update Options', 'woo-smart-compare' ); ?>"/>
-                                                <input type="hidden" name="action" value="update"/>
-                                                <input type="hidden" name="page_options"
-                                                       value="woosc_open_button,woosc_open_button_action,woosc_button_type,woosc_button_action,woosc_message_position,woosc_sidebar_position,woosc_button_text_change,woosc_button_class,woosc_button_archive,woosc_button_single,woosc_open_bar_immediately,woosc_hide_checkout,woosc_click_again,woosc_close_button,woosc_hide_empty,woosc_bar_bubble,woosc_bar_share,woosc_bar_add,woosc_bar_remove,woosc_bar_bg_color,woosc_bar_btn_color,woosc_bar_pos,woosc_bar_align,woosc_click_outside,woosc_limit,woosc_page_id,woosc_fields,woosc_attributes,woosc_custom_attributes,woosc_custom_fields,woosc_image_size,woosc_link,woosc_table_settings,woosc_remove,woosc_freeze_column,woosc_freeze_row,woosc_perfect_scrollbar,woosc_search_count,woosc_search_cats,woosc_menus,woosc_menu_action"/>
+												<?php settings_fields( 'woosc_settings' ); ?>
+												<?php submit_button(); ?>
                                             </th>
                                         </tr>
                                     </table>
                                 </form>
 							<?php } elseif ( $active_tab === 'localization' ) { ?>
                                 <form method="post" action="options.php">
-									<?php wp_nonce_field( 'update-options' ); ?>
                                     <table class="form-table">
                                         <tr class="heading">
                                             <th scope="row"><?php esc_html_e( 'General', 'woo-smart-compare' ); ?></th>
@@ -1532,10 +1579,8 @@ if ( ! function_exists( 'woosc_init' ) ) {
                                         </tr>
                                         <tr class="submit">
                                             <th colspan="2">
-                                                <input type="submit" name="submit" class="button button-primary"
-                                                       value="<?php esc_attr_e( 'Update Options', 'woo-smart-compare' ); ?>"/>
-                                                <input type="hidden" name="action" value="update"/>
-                                                <input type="hidden" name="page_options" value="woosc_localization"/>
+												<?php settings_fields( 'woosc_localization' ); ?>
+												<?php submit_button(); ?>
                                             </th>
                                         </tr>
                                     </table>
