@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 5.4.8
+Version: 5.5.0
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -18,7 +18,7 @@ use Automattic\WooCommerce\Utilities\FeaturesUtil;
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.4.8' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.5.0' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -822,7 +822,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 										<tr>
 											<th scope="row"><?php esc_html_e( 'Custom attributes', 'woo-smart-compare' ); ?></th>
 											<td>
-												<textarea name="woosc_settings[custom_attributes]" rows="10" cols="50" class="large-text"><?php echo self::get_setting( 'custom_attributes' ); ?></textarea>
+												<textarea name="woosc_settings[custom_attributes]" rows="3" cols="50" class="large-text"><?php echo self::get_setting( 'custom_attributes' ); ?></textarea>
 												<span class="description"><?php esc_html_e( 'Add custom attribute names, split by a comma.', 'woo-smart-compare' ); ?> E.g: <code>Custom attribute 1, Custom attribute 2</code></span>
 												<p class="description" style="color: #c9356e">
 													* This feature only available on Premium Version. Click
@@ -833,7 +833,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 										<tr>
 											<th scope="row"><?php esc_html_e( 'Custom fields', 'woo-smart-compare' ); ?></th>
 											<td>
-												<textarea name="woosc_settings[custom_fields]" rows="10" cols="50" class="large-text"><?php echo self::get_setting( 'custom_fields' ); ?></textarea>
+												<textarea name="woosc_settings[custom_fields]" rows="3" cols="50" class="large-text"><?php echo self::get_setting( 'custom_fields' ); ?></textarea>
 												<span class="description"><?php esc_html_e( 'Add custom field names/slugs and labels, split by a comma.', 'woo-smart-compare' ); ?> E.g: <code>Field name 1 | Label 1, field-slug-2, Field name 3</code></span>
 												<p class="description" style="color: #c9356e">
 													* This feature only available on Premium Version. Click
@@ -1094,6 +1094,88 @@ if ( ! function_exists( 'woosc_init' ) ) {
 													<option value="yes" <?php selected( $quick_table_label, 'yes' ); ?>><?php esc_html_e( 'Show', 'woo-smart-compare' ); ?></option>
 													<option value="no" <?php selected( $quick_table_label, 'no' ); ?>><?php esc_html_e( 'Hide', 'woo-smart-compare' ); ?></option>
 												</select>
+											</td>
+										</tr>
+										<tr>
+											<th scope="row"><?php esc_html_e( 'Fields', 'woo-smart-compare' ); ?></th>
+											<td>
+												<ul class="woosc-fields">
+													<?php
+													$saved_fields = $saved_fields_arr = [];
+
+													if ( is_array( self::get_setting( 'quick_fields' ) ) ) {
+														$saved_fields = self::get_setting( 'quick_fields' );
+													} else {
+														$saved_fields = array_keys( self::$fields );
+													}
+
+													foreach ( $saved_fields as $sf ) {
+														if ( isset( self::$fields[ $sf ] ) ) {
+															$saved_fields_arr[ $sf ] = self::$fields[ $sf ];
+														}
+													}
+
+													$fields_merge = array_merge( $saved_fields_arr, self::$fields );
+
+													foreach ( $fields_merge as $key => $value ) {
+														echo '<li class="woosc-fields-item"><input type="checkbox" name="woosc_settings[quick_fields][]" value="' . $key . '" ' . ( in_array( $key, $saved_fields, false ) ? 'checked' : '' ) . '/><span class="label">' . $value . '</span></li>';
+													}
+													?>
+												</ul>
+												<span class="description"><?php esc_html_e( 'Please choose the fields you want to show on the comparison table. You also can drag/drop to rearrange these fields.', 'woo-smart-compare' ); ?></span>
+											</td>
+										</tr>
+										<tr>
+											<th scope="row"><?php esc_html_e( 'Attributes', 'woo-smart-compare' ); ?></th>
+											<td>
+												<ul class="woosc-attributes">
+													<?php
+													$saved_attributes = $saved_attributes_arr = [];
+
+													if ( is_array( self::get_setting( 'quick_attributes' ) ) ) {
+														$saved_attributes = self::get_setting( 'quick_attributes' );
+													}
+
+													foreach ( $saved_attributes as $sa ) {
+														if ( isset( self::$attributes[ $sa ] ) ) {
+															$saved_attributes_arr[ $sa ] = self::$attributes[ $sa ];
+														}
+													}
+
+													$attributes_merge = array_merge( $saved_attributes_arr, self::$attributes );
+
+													foreach ( $attributes_merge as $key => $value ) {
+														echo '<li class="woosc-attributes-item"><input type="checkbox" name="woosc_settings[quick_attributes][]" value="' . $key . '" ' . ( in_array( $key, $saved_attributes, false ) ? 'checked' : '' ) . '/><span class="label">' . $value . '</span></li>';
+													}
+													?>
+												</ul>
+												<span class="description"><?php esc_html_e( 'Please choose the attributes you want to show on the comparison table. You also can drag/drop to rearrange these attributes.', 'woo-smart-compare' ); ?></span>
+												<p class="description" style="color: #c9356e">
+													* This feature only available on Premium Version. Click
+													<a href="https://wpclever.net/downloads/smart-compare?utm_source=pro&utm_medium=woosc&utm_campaign=wporg" target="_blank">here</a> to buy, just $29!
+												</p>
+											</td>
+										</tr>
+										<tr>
+											<th scope="row"><?php esc_html_e( 'Custom attributes', 'woo-smart-compare' ); ?></th>
+											<td>
+												<textarea name="woosc_settings[quick_custom_attributes]" rows="3" cols="50" class="large-text"><?php echo self::get_setting( 'quick_custom_attributes' ); ?></textarea>
+												<span class="description"><?php esc_html_e( 'Add custom attribute names, split by a comma.', 'woo-smart-compare' ); ?> E.g: <code>Custom attribute 1, Custom attribute 2</code></span>
+												<p class="description" style="color: #c9356e">
+													* This feature only available on Premium Version. Click
+													<a href="https://wpclever.net/downloads/smart-compare?utm_source=pro&utm_medium=woosc&utm_campaign=wporg" target="_blank">here</a> to buy, just $29!
+												</p>
+											</td>
+										</tr>
+										<tr>
+											<th scope="row"><?php esc_html_e( 'Custom fields', 'woo-smart-compare' ); ?></th>
+											<td>
+												<textarea name="woosc_settings[quick_custom_fields]" rows="3" cols="50" class="large-text"><?php echo self::get_setting( 'quick_custom_fields' ); ?></textarea>
+												<span class="description"><?php esc_html_e( 'Add custom field names/slugs and labels, split by a comma.', 'woo-smart-compare' ); ?> E.g: <code>Field name 1 | Label 1, field-slug-2, Field name 3</code></span>
+												<p class="description" style="color: #c9356e">
+													* This feature only available on Premium Version. Click
+													<a href="https://wpclever.net/downloads/smart-compare?utm_source=pro&utm_medium=woosc&utm_campaign=wporg" target="_blank">here</a> to buy, just $29!
+												</p>
 											</td>
 										</tr>
 										<tr class="heading">
@@ -1668,9 +1750,14 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					}
 
 					if ( is_array( $products ) && ( count( $products ) > 0 ) ) {
-						$link         = self::get_setting( 'link', 'yes' );
-						$remove       = self::get_setting( 'remove', 'yes' ) === 'yes';
-						$saved_fields = self::get_setting( 'fields' );
+						$link   = self::get_setting( 'link', 'yes' );
+						$remove = self::get_setting( 'remove', 'yes' ) === 'yes';
+
+						if ( $context === 'quick_table' ) {
+							$saved_fields = self::get_setting( 'quick_fields' );
+						} else {
+							$saved_fields = self::get_setting( 'fields' );
+						}
 
 						if ( empty( $saved_fields ) || ! is_array( $saved_fields ) ) {
 							$saved_fields = array_keys( self::$fields );
