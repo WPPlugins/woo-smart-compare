@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 5.1.1
+Version: 5.1.2
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -16,7 +16,7 @@ WC tested up to: 6.6
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.1.1' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.1.2' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -1593,7 +1593,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 						foreach ( $products as $product_id ) {
 							$product_obj = wc_get_product( $product_id );
 
-							if ( ! $product_obj ) {
+							if ( ! $product_obj || $product_obj->get_status() !== 'publish' ) {
 								continue;
 							}
 
@@ -1623,7 +1623,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 						foreach ( $products as $product_id ) {
 							$product_obj = wc_get_product( $product_id );
 
-							if ( ! $product_obj ) {
+							if ( ! $product_obj || $product_obj->get_status() !== 'publish' ) {
 								continue;
 							}
 
@@ -1687,10 +1687,9 @@ if ( ! function_exists( 'woosc_init' ) ) {
 						}
 
 						foreach ( $products as $product_id ) {
-							$product_obj    = wc_get_product( $product_id );
-							$parent_product = false;
+							$product_obj = wc_get_product( $product_id );
 
-							if ( ! $product_obj ) {
+							if ( ! $product_obj || $product_obj->get_status() !== 'publish' ) {
 								continue;
 							}
 
@@ -2080,8 +2079,8 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					<?php }
 					?>
                     <div id="woosc-area" class="<?php echo esc_attr( $class ); ?>"
-                         data-bg-color="<?php echo apply_filters( 'woosc_bar_bg_color', get_option( 'woosc_bar_bg_color', $bar_bg_color_default ) ); ?>"
-                         data-btn-color="<?php echo apply_filters( 'woosc_bar_btn_color', get_option( 'woosc_bar_btn_color', $bar_btn_color_default ) ); ?>">
+                         data-bg-color="<?php echo esc_attr( apply_filters( 'woosc_bar_bg_color', get_option( 'woosc_bar_bg_color', $bar_bg_color_default ) ) ); ?>"
+                         data-btn-color="<?php echo esc_attr( apply_filters( 'woosc_bar_btn_color', get_option( 'woosc_bar_btn_color', $bar_btn_color_default ) ) ); ?>">
                         <div class="woosc-inner">
                             <div class="woosc-table">
                                 <div class="woosc-table-inner">
@@ -2135,7 +2134,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
                                 </div>
                                 <div class="woosc-sidebar-items"></div>
                                 <div class="woosc-sidebar-bot">
-                                    <span class="woosc-sidebar-compare-btn"><?php echo self::localization( 'sidebar_button', esc_html__( 'Let\'s Compare!', 'woo-smart-compare' ) ); ?></span>
+                                    <span class="woosc-sidebar-btn"><?php echo self::localization( 'sidebar_button', esc_html__( 'Let\'s Compare!', 'woo-smart-compare' ) ); ?></span>
                                     <span class="woosc-sidebar-continue"><span><?php echo self::localization( 'sidebar_continue', esc_html__( 'Continue shopping', 'woo-smart-compare' ) ); ?></span></span>
                                 </div>
                             </div>

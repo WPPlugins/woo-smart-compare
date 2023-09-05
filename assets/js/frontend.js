@@ -316,7 +316,7 @@
     ) && (
         $(e.target).closest('.woosc-menu a').length === 0
     ) && (
-        $(e.target).closest('.woosc-sidebar-compare-btn').length === 0
+        $(e.target).closest('.woosc-sidebar-btn').length === 0
     ) && (
         (
             woosc_vars.open_button === ''
@@ -342,7 +342,7 @@
           });
 
   // let compare
-  $(document).on('click touch', '.woosc-sidebar-compare-btn', function(e) {
+  $(document).on('click touch', '.woosc-sidebar-btn', function(e) {
     e.preventDefault();
     woosc_close_sidebar();
     woosc_toggle();
@@ -844,6 +844,7 @@
     $('.woosc-table').css('background-color', bg_color);
     $('.woosc-bar').css('background-color', bg_color);
     $('.woosc-bar-btn').css('background-color', btn_color);
+    $('.woosc-sidebar-btn').css('background-color', btn_color);
   }
 
   function woosc_change_count(count) {

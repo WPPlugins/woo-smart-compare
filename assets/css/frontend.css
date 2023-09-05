@@ -1356,24 +1356,25 @@ body.woocommerce-cart .woosc-hide-checkout, body.woocommerce-checkout .woosc-hid
     text-align: center;
 }
 
-.woosc-sidebar-compare-btn {
+.woosc-sidebar-btn {
     height: 40px;
     line-height: 40px;
     text-align: center;
     padding: 0 10px;
     cursor: pointer;
     box-sizing: border-box;
-    background-color: #63a86d;
+    background-color: #00a0d2;
     color: #ffffff;
+    font-size: 14px;
     font-weight: 700;
     border: none;
     text-decoration: none;
     display: inline-block;
     width: 100%;
     text-transform: uppercase;
-    border-radius: 0;
-    -moz-border-radius: 0;
-    -webkit-border-radius: 0;
+    border-radius: 2px;
+    -moz-border-radius: 2px;
+    -webkit-border-radius: 2px;
     -webkit-transition: all 0.5s;
     -moz-transition: all 0.5s;
     -ms-transition: all 0.5s;
