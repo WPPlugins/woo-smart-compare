@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 5.1.6
+Version: 5.1.7
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -16,7 +16,7 @@ WC tested up to: 6.9
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.1.6' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.1.7' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -1889,7 +1889,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 							) ) ) {
 								$row .= '<tr class="tr-default tr-' . ( $tr % 2 ? 'odd' : 'even' ) . ' tr-' . esc_attr( $saved_field ) . ' ' . ( ! in_array( $saved_field, $cookie_fields ) ? 'tr-hide' : '' ) . '"><td class="td-label">' . esc_html( self::$fields[ $saved_field ] ) . '</td>';
 
-								foreach ( $products_data as $product_data ) {
+								foreach ( $products_data as $product_id => $product_data ) {
 									if ( $product_data['name'] !== '' ) {
 										if ( isset( $product_data[ $saved_field ] ) ) {
 											$row_value = $product_data[ $saved_field ];
@@ -1897,7 +1897,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 											$row_value = '';
 										}
 
-										$row .= '<td>' . apply_filters( 'woosc_field_value', $row_value, $saved_field, $product_id ) . '</td>';
+										$row .= '<td>' . apply_filters( 'woosc_field_value', $row_value, $saved_field, $product_id, $product_data ) . '</td>';
 									} else {
 										$row .= '<td class="td-placeholder"></td>';
 									}
