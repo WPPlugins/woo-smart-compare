@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 5.1.5
+Version: 5.1.6
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -11,12 +11,12 @@ Domain Path: /languages/
 Requires at least: 4.0
 Tested up to: 6.0
 WC requires at least: 3.0
-WC tested up to: 6.8
+WC tested up to: 6.9
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.1.5' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.1.6' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -47,6 +47,15 @@ if ( ! function_exists( 'woosc_init' ) ) {
 				protected static $localization = array();
 				protected static $fields = array();
 				protected static $attributes = array();
+				protected static $instance = null;
+
+				public static function instance() {
+					if ( is_null( self::$instance ) ) {
+						self::$instance = new self();
+					}
+
+					return self::$instance;
+				}
 
 				function __construct() {
 					// add query var
@@ -85,6 +94,9 @@ if ( ! function_exists( 'woosc_init' ) ) {
 
 					// menu items
 					add_filter( 'wp_nav_menu_items', array( $this, 'nav_menu_items' ), 99, 2 );
+
+					// wpml
+					add_filter( 'wcml_multi_currency_ajax_actions', array( $this, 'wcml_multi_currency' ), 99 );
 				}
 
 				function query_vars( $vars ) {
@@ -2278,6 +2290,12 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					return $items;
 				}
 
+				function wcml_multi_currency( $ajax_actions ) {
+					$ajax_actions[] = 'woosc_load_data';
+
+					return $ajax_actions;
+				}
+
 				function get_image_sizes() {
 					global $_wp_additional_image_sizes;
 					$sizes = array();
@@ -2429,7 +2447,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 				}
 			}
 
-			new WPCleverWoosc();
+			return WPCleverWoosc::instance();
 		}
 	}
 }
