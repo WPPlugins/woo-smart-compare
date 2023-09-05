@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 5.3.6
+Version: 5.3.7
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -16,7 +16,7 @@ WC tested up to: 7.3
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.3.6' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.3.7' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -135,7 +135,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					// HPOS compatibility
 					add_action( 'before_woocommerce_init', function () {
 						if ( class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {
-							\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', WOOSC_FILE, true );
+							\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', WOOSC_FILE );
 						}
 					} );
 				}
@@ -1807,8 +1807,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 						$saved_fields = apply_filters( 'woosc_saved_fields', $saved_fields, $products, $context );
 
 						foreach ( $products as $product_id ) {
-							$product_obj    = wc_get_product( $product_id );
-							$parent_product = false;
+							$product_obj = wc_get_product( $product_id );
 
 							if ( ! $product_obj || $product_obj->get_status() !== 'publish' ) {
 								continue;
