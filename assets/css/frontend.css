@@ -526,6 +526,10 @@
     border-bottom: 1px solid #dfd7af;
 }
 
+.woosc-page .woosc-table-settings {
+    display: none !important;
+}
+
 .woosc-area .woosc-inner .woosc-table .woosc-table-inner .woosc-table-items table tbody tr.tr-hide {
     display: none;
 }
