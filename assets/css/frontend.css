@@ -1496,7 +1496,7 @@ body.woocommerce-cart .woosc-hide-checkout, body.woocommerce-checkout .woosc-hid
 
 /* Print */
 
-.woosc-area .table-print, .woosc-area .tr-print, .woosc-area .td-print {
+.woosc-area .table-print, .woosc-area .tr-print, .woosc-area .td-print, .woosc_table .tr-print, .woosc_table .td-print {
     display: none;
 }
 

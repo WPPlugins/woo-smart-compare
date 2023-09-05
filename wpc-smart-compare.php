@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 5.3.8
+Version: 5.3.9
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -16,7 +16,7 @@ WC tested up to: 7.4
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.3.8' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.3.9' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -1983,10 +1983,15 @@ if ( ! function_exists( 'woosc_init' ) ) {
 							foreach ( $saved_fields as $saved_field ) {
 								switch ( $saved_field ) {
 									case 'image':
+										$image = $product_obj->get_image( self::get_setting( 'image_size', 'woosc-large' ), array(
+											'draggable' => 'false',
+											'loading'   => self::get_setting( 'bar_print', 'yes' ) === 'yes' ? false : 'lazy'
+										) );
+
 										if ( $link !== 'no' ) {
-											$products_data[ $product_id ]['image'] = apply_filters( 'woosc_product_image', '<a ' . ( $link === 'yes_popup' ? 'class="woosq-link" data-id="' . $product_id . '" data-context="woosc"' : '' ) . ' href="' . $product_obj->get_permalink() . '" draggable="false" ' . ( $link === 'yes_blank' ? 'target="_blank"' : '' ) . '>' . $product_obj->get_image( self::get_setting( 'image_size', 'woosc-large' ), array( 'draggable' => 'false' ) ) . '</a>', $product_obj );
+											$products_data[ $product_id ]['image'] = apply_filters( 'woosc_product_image', '<a ' . ( $link === 'yes_popup' ? 'class="woosq-link" data-id="' . $product_id . '" data-context="woosc"' : '' ) . ' href="' . $product_obj->get_permalink() . '" draggable="false" ' . ( $link === 'yes_blank' ? 'target="_blank"' : '' ) . '>' . $image . '</a>', $product_obj );
 										} else {
-											$products_data[ $product_id ]['image'] = apply_filters( 'woosc_product_image', $product_obj->get_image( self::get_setting( 'image_size', 'woosc-large' ), array( 'draggable' => 'false' ) ), $product_obj );
+											$products_data[ $product_id ]['image'] = apply_filters( 'woosc_product_image', $image, $product_obj );
 										}
 
 										break;
@@ -2003,15 +2008,28 @@ if ( ! function_exists( 'woosc_init' ) ) {
 										$products_data[ $product_id ]['add_to_cart'] = apply_filters( 'woosc_product_add_to_cart', do_shortcode( '[add_to_cart style="" show_price="false" id="' . $product_id . '"]' ), $product_obj );
 										break;
 									case 'description':
+										$description = $product_obj->get_short_description();
+
 										if ( $product_obj->is_type( 'variation' ) ) {
-											$products_data[ $product_id ]['description'] = apply_filters( 'woosc_product_description', $product_obj->get_description(), $product_obj );
-										} else {
-											$products_data[ $product_id ]['description'] = apply_filters( 'woosc_product_description', $product_obj->get_short_description(), $product_obj );
+											$description = $product_obj->get_description();
+
+											if ( empty( $description ) && $parent_product ) {
+												$description = $parent_product->get_short_description();
+											}
 										}
+
+										$products_data[ $product_id ]['description'] = apply_filters( 'woosc_product_description', $description, $product_obj );
 
 										break;
 									case 'content':
-										$products_data[ $product_id ]['content'] = apply_filters( 'woosc_product_content', do_shortcode( $product_obj->get_description() ), $product_obj );
+										$content = $product_obj->get_description();
+
+										if ( $parent_product ) {
+											$content = $parent_product->get_description();
+										}
+
+										$products_data[ $product_id ]['content'] = apply_filters( 'woosc_product_content', do_shortcode( $content ), $product_obj );
+
 										break;
 									case 'additional':
 										ob_start();

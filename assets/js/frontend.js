@@ -64,6 +64,16 @@
     $.print('#woosc-area');
   });
 
+  $(document).on('keydown', function(e) {
+    if ((e.ctrlKey == true || e.metaKey == true) && (e.which == '80')) {
+      //ctrl+p or command+p
+      if ($('.woosc-area').hasClass('woosc-area-open-table')) {
+        e.preventDefault();
+        $.print('#woosc-area');
+      }
+    }
+  });
+
   $(document).on('click touch', '.woosc-bar-share', function(e) {
     e.preventDefault();
     $('.woosc-share').toggleClass('open');
