@@ -4,8 +4,8 @@ defined( 'ABSPATH' ) || exit;
 if ( ! class_exists( 'WPCleverMenu' ) ) {
 	class WPCleverMenu {
 		function __construct() {
-			add_action( 'admin_menu', array( $this, 'admin_menu' ) );
-			add_action( 'admin_footer', array( $this, 'admin_footer' ) );
+			add_action( 'admin_menu', [ $this, 'admin_menu' ] );
+			add_action( 'admin_footer', [ $this, 'admin_footer' ] );
 		}
 
 		function admin_menu() {
@@ -14,7 +14,7 @@ if ( ! class_exists( 'WPCleverMenu' ) ) {
 				'WPClever',
 				'manage_options',
 				'wpclever',
-				array( $this, 'welcome_content' ),
+				[ $this, 'welcome_content' ],
 				WPC_URI . 'assets/images/wpc-icon.svg',
 				26
 			);
@@ -39,43 +39,43 @@ if ( ! class_exists( 'WPCleverMenu' ) ) {
 						<a href="#" class="wpclever_plugins_order_a" data-o="u">last updated</a></span>
 					</h2>
 					<?php
-					if ( false === ( $plugins_arr = get_transient( 'wpclever_plugins' ) ) ) {
-						$args    = (object) array(
+					if ( ( false === ( $plugins_arr = get_transient( 'wpclever_plugins' ) ) ) || ( isset( $_GET['act'] ) && ( $_GET['act'] === 'update' ) ) ) {
+						$args    = (object) [
 							'author'   => 'wpclever',
 							'per_page' => '120',
 							'page'     => '1',
-							'fields'   => array(
+							'fields'   => [
 								'slug',
 								'name',
 								'version',
 								'downloaded',
 								'active_installs',
 								'last_updated'
-							)
-						);
-						$request = array(
+							]
+						];
+						$request = [
 							'action'  => 'query_plugins',
 							'timeout' => 15,
 							'request' => serialize( $args )
-						);
+						];
 						//https://codex.wordpress.org/WordPress.org_API
 						$url      = 'http://api.wordpress.org/plugins/info/1.0/';
-						$response = wp_remote_post( $url, array( 'body' => $request ) );
+						$response = wp_remote_post( $url, [ 'body' => $request ] );
 
 						if ( ! is_wp_error( $response ) ) {
-							$plugins_arr = array();
+							$plugins_arr = [];
 							$plugins     = unserialize( $response['body'] );
 
 							if ( isset( $plugins->plugins ) && ( count( $plugins->plugins ) > 0 ) ) {
 								foreach ( $plugins->plugins as $pl ) {
-									$plugins_arr[] = array(
+									$plugins_arr[] = [
 										'slug'            => $pl->slug,
 										'name'            => $pl->name,
 										'version'         => $pl->version,
 										'downloaded'      => $pl->downloaded,
 										'active_installs' => $pl->active_installs,
 										'last_updated'    => strtotime( $pl->last_updated ),
-									);
+									];
 								}
 							}
 
@@ -94,7 +94,7 @@ if ( ! class_exists( 'WPCleverMenu' ) ) {
 								continue;
 							}
 
-							echo '<div class="item" data-p="' . esc_attr( isset( $pl['active_installs'] ) ? $pl['active_installs'] : 0 ) . '" data-u="' . esc_attr( isset( $pl['last_updated'] ) ? $pl['last_updated'] : 0 ) . '" data-d="' . esc_attr( isset( $pl['downloaded'] ) ? $pl['downloaded'] : 0 ) . '"><a href="' . esc_url( 'https://wordpress.org/plugins/' . $pl['slug'] . '/' ) . '" target="_blank"><span class="num">' . esc_html( $i ) . '</span><span class="title">' . esc_html( $pl['name'] ) . '</span><br/><span class="info">' . esc_html( 'Version ' . $pl['version'] ) . ( isset( $pl['last_updated'] ) ? ' - Last updated: ' . date( 'm/d/Y', $pl['last_updated'] ) : '' ) . '</span></a></div>';
+							echo '<div class="item" data-p="' . esc_attr( isset( $pl['active_installs'] ) ? $pl['active_installs'] : 0 ) . '" data-u="' . esc_attr( isset( $pl['last_updated'] ) ? $pl['last_updated'] : 0 ) . '" data-d="' . esc_attr( isset( $pl['downloaded'] ) ? $pl['downloaded'] : 0 ) . '"><a href="' . esc_url( 'https://wordpress.org/plugins/' . $pl['slug'] . '/' ) . '" target="_blank"><span class="num">' . esc_html( $i ) . '</span><span class="title">' . esc_html( $pl['name'] ) . '</span><br/><span class="info">' . esc_html( 'Version ' . $pl['version'] ) . ( isset( $pl['last_updated'] ) ? ' - Last updated: ' . date( 'M j, Y', $pl['last_updated'] ) : '' ) . '</span></a></div>';
 							$i ++;
 						}
 

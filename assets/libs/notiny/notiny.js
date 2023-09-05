@@ -1,5 +1,7 @@
 (function($) {
-  var $notiny, appendToContainer, closeAction, containers, createNotification, defaults, detectCSSFeature, prepareNotification, showAction, themedefaults;
+  var $notiny, appendToContainer, closeAction, containers, createNotification,
+      defaults, detectCSSFeature, prepareNotification, showAction,
+      themedefaults;
   $notiny = $('<div class="notiny" />').appendTo($('body'));
   defaults = {
     image: void 0,
@@ -14,7 +16,7 @@
     delay: 3000,
     animate: true,
     animation_show: 'notiny-animation-show 0.4s forwards',
-    animation_hide: 'notiny-animation-hide 0.5s forwards'
+    animation_hide: 'notiny-animation-hide 0.5s forwards',
   };
   themedefaults = {
 
@@ -32,7 +34,7 @@
     container_class: '',
     notification_class: '',
     image_class: '',
-    text_class: ''
+    text_class: '',
   };
 
   /*
@@ -40,49 +42,49 @@
    */
   containers = {
     'left-top': $('<div />', {
-      "class": 'notiny-container',
+      'class': 'notiny-container',
       css: {
         top: 10,
-        left: 10
-      }
+        left: 10,
+      },
     }).appendTo($notiny),
     'left-bottom': $('<div />', {
-      "class": 'notiny-container',
+      'class': 'notiny-container',
       css: {
         bottom: 10,
-        left: 10
-      }
+        left: 10,
+      },
     }).appendTo($notiny),
     'right-top': $('<div />', {
-      "class": 'notiny-container',
+      'class': 'notiny-container',
       css: {
         top: 10,
-        right: 10
-      }
+        right: 10,
+      },
     }).appendTo($notiny),
     'right-bottom': $('<div />', {
-      "class": 'notiny-container',
+      'class': 'notiny-container',
       css: {
         bottom: 10,
-        right: 10
-      }
+        right: 10,
+      },
     }).appendTo($notiny),
     'fluid-top': $('<div />', {
-      "class": 'notiny-container notiny-container-fluid-top',
+      'class': 'notiny-container notiny-container-fluid-top',
       css: {
         top: 0,
         left: 0,
-        right: 0
-      }
+        right: 0,
+      },
     }).appendTo($notiny),
     'fluid-bottom': $('<div />', {
-      "class": 'notiny-container notiny-container-fluid-bottom',
+      'class': 'notiny-container notiny-container-fluid-bottom',
       css: {
         bottom: 0,
         left: 0,
-        right: 0
-      }
-    }).appendTo($notiny)
+        right: 0,
+      },
+    }).appendTo($notiny),
   };
   detectCSSFeature = function(featurename) {
     var domPrefixes, elm, feature, featurenameCapital, i;
@@ -95,7 +97,8 @@
       feature = true;
     }
     if (feature === false) {
-      featurenameCapital = featurename.charAt(0).toUpperCase() + featurename.substr(1);
+      featurenameCapital = featurename.charAt(0).toUpperCase() +
+          featurename.substr(1);
       i = 0;
       while (i < domPrefixes.length) {
         if (elm.style[domPrefixes[i] + featurenameCapital] !== void 0) {
@@ -204,9 +207,9 @@
     closeAction($notiny, $notiny.data('settings'));
   };
   $.notiny.addTheme('dark', {
-    notification_class: 'notiny-theme-dark notiny-default-vars'
+    notification_class: 'notiny-theme-dark notiny-default-vars',
   });
   $.notiny.addTheme('light', {
-    notification_class: 'notiny-theme-light notiny-default-vars'
+    notification_class: 'notiny-theme-light notiny-default-vars',
   });
 })(jQuery);

@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the WPC Smart Compare for WooCommerce plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: WPC Smart Compare for WooCommerce 5.4.0\n"
+"Project-Id-Version: WPC Smart Compare for WooCommerce 5.4.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-smart-compare\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2023-03-08T14:47:19+00:00\n"
+"POT-Creation-Date: 2023-03-27T03:52:35+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.5.0\n"
 "X-Domain: woo-smart-compare\n"
@@ -34,1029 +34,1029 @@ msgstr ""
 msgid "https://wpclever.net"
 msgstr ""
 
-#: wpc-smart-compare.php:153
-#: wpc-smart-compare.php:1393
+#: wpc-smart-compare.php:155
 #: wpc-smart-compare.php:1395
+#: wpc-smart-compare.php:1397
 msgid "Image"
 msgstr ""
 
-#: wpc-smart-compare.php:154
-#: wpc-smart-compare.php:1399
+#: wpc-smart-compare.php:156
 #: wpc-smart-compare.php:1401
+#: wpc-smart-compare.php:1403
 msgid "SKU"
 msgstr ""
 
-#: wpc-smart-compare.php:155
-#: wpc-smart-compare.php:1405
+#: wpc-smart-compare.php:157
 #: wpc-smart-compare.php:1407
+#: wpc-smart-compare.php:1409
 msgid "Rating"
 msgstr ""
 
-#: wpc-smart-compare.php:156
-#: wpc-smart-compare.php:1411
+#: wpc-smart-compare.php:158
 #: wpc-smart-compare.php:1413
+#: wpc-smart-compare.php:1415
 msgid "Price"
 msgstr ""
 
-#: wpc-smart-compare.php:157
-#: wpc-smart-compare.php:1417
+#: wpc-smart-compare.php:159
 #: wpc-smart-compare.php:1419
+#: wpc-smart-compare.php:1421
 msgid "Stock"
 msgstr ""
 
-#: wpc-smart-compare.php:158
-#: wpc-smart-compare.php:1423
+#: wpc-smart-compare.php:160
 #: wpc-smart-compare.php:1425
+#: wpc-smart-compare.php:1427
 msgid "Availability"
 msgstr ""
 
-#: wpc-smart-compare.php:159
-#: wpc-smart-compare.php:1429
+#: wpc-smart-compare.php:161
 #: wpc-smart-compare.php:1431
+#: wpc-smart-compare.php:1433
 msgid "Add to cart"
 msgstr ""
 
-#: wpc-smart-compare.php:160
-#: wpc-smart-compare.php:1435
+#: wpc-smart-compare.php:162
 #: wpc-smart-compare.php:1437
+#: wpc-smart-compare.php:1439
 msgid "Description"
 msgstr ""
 
-#: wpc-smart-compare.php:161
-#: wpc-smart-compare.php:1441
+#: wpc-smart-compare.php:163
 #: wpc-smart-compare.php:1443
+#: wpc-smart-compare.php:1445
 msgid "Content"
 msgstr ""
 
-#: wpc-smart-compare.php:162
-#: wpc-smart-compare.php:1447
+#: wpc-smart-compare.php:164
 #: wpc-smart-compare.php:1449
+#: wpc-smart-compare.php:1451
 msgid "Weight"
 msgstr ""
 
-#: wpc-smart-compare.php:163
-#: wpc-smart-compare.php:1453
+#: wpc-smart-compare.php:165
 #: wpc-smart-compare.php:1455
+#: wpc-smart-compare.php:1457
 msgid "Dimensions"
 msgstr ""
 
-#: wpc-smart-compare.php:164
-#: wpc-smart-compare.php:1459
+#: wpc-smart-compare.php:166
 #: wpc-smart-compare.php:1461
+#: wpc-smart-compare.php:1463
 msgid "Additional information"
 msgstr ""
 
-#: wpc-smart-compare.php:165
-#: wpc-smart-compare.php:771
-#: wpc-smart-compare.php:1465
+#: wpc-smart-compare.php:167
+#: wpc-smart-compare.php:773
 #: wpc-smart-compare.php:1467
+#: wpc-smart-compare.php:1469
 msgid "Attributes"
 msgstr ""
 
-#: wpc-smart-compare.php:166
-#: wpc-smart-compare.php:802
-#: wpc-smart-compare.php:1471
+#: wpc-smart-compare.php:168
+#: wpc-smart-compare.php:804
 #: wpc-smart-compare.php:1473
+#: wpc-smart-compare.php:1475
 msgid "Custom attributes"
 msgstr ""
 
-#: wpc-smart-compare.php:167
-#: wpc-smart-compare.php:813
-#: wpc-smart-compare.php:1477
+#: wpc-smart-compare.php:169
+#: wpc-smart-compare.php:815
 #: wpc-smart-compare.php:1479
+#: wpc-smart-compare.php:1481
 msgid "Custom fields"
 msgstr ""
 
-#: wpc-smart-compare.php:328
-#: wpc-smart-compare.php:1176
+#: wpc-smart-compare.php:330
+#: wpc-smart-compare.php:1178
 msgid "{name} has been added to Compare list."
 msgstr ""
 
-#: wpc-smart-compare.php:329
-#: wpc-smart-compare.php:1183
+#: wpc-smart-compare.php:331
+#: wpc-smart-compare.php:1185
 msgid "{name} has been removed from the Compare list."
 msgstr ""
 
-#: wpc-smart-compare.php:330
-#: wpc-smart-compare.php:1190
+#: wpc-smart-compare.php:332
+#: wpc-smart-compare.php:1192
 msgid "{name} is already in the Compare list."
 msgstr ""
 
-#: wpc-smart-compare.php:341
-#: wpc-smart-compare.php:1333
+#: wpc-smart-compare.php:343
+#: wpc-smart-compare.php:1335
 msgid "Do you want to remove all products from the compare?"
 msgstr ""
 
-#: wpc-smart-compare.php:342
-#: wpc-smart-compare.php:1165
+#: wpc-smart-compare.php:344
+#: wpc-smart-compare.php:1167
 msgid "You can add a maximum of {limit} products to the comparison table."
 msgstr ""
 
-#: wpc-smart-compare.php:343
-#: wpc-smart-compare.php:1363
+#: wpc-smart-compare.php:345
+#: wpc-smart-compare.php:1365
 msgid "Share link %s was copied to clipboard!"
 msgstr ""
 
-#: wpc-smart-compare.php:344
-#: wpc-smart-compare.php:345
-#: wpc-smart-compare.php:1201
-#: wpc-smart-compare.php:1207
-#: wpc-smart-compare.php:1263
-#: wpc-smart-compare.php:1297
-#: wpc-smart-compare.php:1489
-#: wpc-smart-compare.php:2004
-#: wpc-smart-compare.php:2170
-#: wpc-smart-compare.php:2177
-#: wpc-smart-compare.php:2269
+#: wpc-smart-compare.php:346
+#: wpc-smart-compare.php:347
+#: wpc-smart-compare.php:1203
+#: wpc-smart-compare.php:1209
+#: wpc-smart-compare.php:1265
+#: wpc-smart-compare.php:1299
+#: wpc-smart-compare.php:1491
+#: wpc-smart-compare.php:2006
+#: wpc-smart-compare.php:2172
+#: wpc-smart-compare.php:2179
+#: wpc-smart-compare.php:2271
 msgid "Compare"
 msgstr ""
 
-#: wpc-smart-compare.php:376
-#: wpc-smart-compare.php:442
-#: wpc-smart-compare.php:1233
+#: wpc-smart-compare.php:378
+#: wpc-smart-compare.php:444
 #: wpc-smart-compare.php:1235
-#: wpc-smart-compare.php:1768
+#: wpc-smart-compare.php:1237
+#: wpc-smart-compare.php:1770
 msgid "Settings"
 msgstr ""
 
-#: wpc-smart-compare.php:377
-#: wpc-smart-compare.php:448
+#: wpc-smart-compare.php:379
+#: wpc-smart-compare.php:450
 msgid "Premium Version"
 msgstr ""
 
-#: wpc-smart-compare.php:393
+#: wpc-smart-compare.php:395
 msgid "Community support"
 msgstr ""
 
-#: wpc-smart-compare.php:411
-#: wpc-smart-compare.php:422
+#: wpc-smart-compare.php:413
+#: wpc-smart-compare.php:424
 msgid "WPC Smart Compare"
 msgstr ""
 
-#: wpc-smart-compare.php:411
+#: wpc-smart-compare.php:413
 msgid "Smart Compare"
 msgstr ""
 
-#: wpc-smart-compare.php:425
+#: wpc-smart-compare.php:427
 msgid "Thank you for using our plugin! If you are satisfied, please reward it a full five-star %s rating."
 msgstr ""
 
-#: wpc-smart-compare.php:427
+#: wpc-smart-compare.php:429
 msgid "Reviews"
 msgstr ""
 
-#: wpc-smart-compare.php:428
+#: wpc-smart-compare.php:430
 msgid "Changelog"
 msgstr ""
 
-#: wpc-smart-compare.php:429
+#: wpc-smart-compare.php:431
 msgid "Discussion"
 msgstr ""
 
-#: wpc-smart-compare.php:436
+#: wpc-smart-compare.php:438
 msgid "Settings updated."
 msgstr ""
 
-#: wpc-smart-compare.php:445
+#: wpc-smart-compare.php:447
 msgid "Localization"
 msgstr ""
 
-#: wpc-smart-compare.php:451
+#: wpc-smart-compare.php:453
 msgid "Essential Kit"
 msgstr ""
 
-#: wpc-smart-compare.php:493
-#: wpc-smart-compare.php:1157
+#: wpc-smart-compare.php:495
+#: wpc-smart-compare.php:1159
 msgid "General"
 msgstr ""
 
-#: wpc-smart-compare.php:497
+#: wpc-smart-compare.php:499
 msgid "Product adding"
 msgstr ""
 
-#: wpc-smart-compare.php:500
+#: wpc-smart-compare.php:502
 msgid "Prepend"
 msgstr ""
 
-#: wpc-smart-compare.php:501
+#: wpc-smart-compare.php:503
 msgid "Append"
 msgstr ""
 
-#: wpc-smart-compare.php:503
+#: wpc-smart-compare.php:505
 msgid "The new product will be added to the first or last of the list?"
 msgstr ""
 
-#: wpc-smart-compare.php:507
+#: wpc-smart-compare.php:509
 msgid "Hide on cart & checkout page"
 msgstr ""
 
-#: wpc-smart-compare.php:510
-#: wpc-smart-compare.php:520
-#: wpc-smart-compare.php:714
-#: wpc-smart-compare.php:862
-#: wpc-smart-compare.php:884
-#: wpc-smart-compare.php:894
-#: wpc-smart-compare.php:904
-#: wpc-smart-compare.php:914
-#: wpc-smart-compare.php:924
-#: wpc-smart-compare.php:947
-#: wpc-smart-compare.php:957
-#: wpc-smart-compare.php:967
-#: wpc-smart-compare.php:977
-#: wpc-smart-compare.php:994
-#: wpc-smart-compare.php:1038
-#: wpc-smart-compare.php:1054
+#: wpc-smart-compare.php:512
+#: wpc-smart-compare.php:522
+#: wpc-smart-compare.php:716
+#: wpc-smart-compare.php:864
+#: wpc-smart-compare.php:886
+#: wpc-smart-compare.php:896
+#: wpc-smart-compare.php:906
+#: wpc-smart-compare.php:916
+#: wpc-smart-compare.php:926
+#: wpc-smart-compare.php:949
+#: wpc-smart-compare.php:959
+#: wpc-smart-compare.php:969
+#: wpc-smart-compare.php:979
+#: wpc-smart-compare.php:996
+#: wpc-smart-compare.php:1040
+#: wpc-smart-compare.php:1056
 msgid "Yes"
 msgstr ""
 
-#: wpc-smart-compare.php:511
-#: wpc-smart-compare.php:521
-#: wpc-smart-compare.php:567
-#: wpc-smart-compare.php:715
-#: wpc-smart-compare.php:854
-#: wpc-smart-compare.php:863
-#: wpc-smart-compare.php:885
-#: wpc-smart-compare.php:895
-#: wpc-smart-compare.php:905
-#: wpc-smart-compare.php:915
-#: wpc-smart-compare.php:925
-#: wpc-smart-compare.php:948
-#: wpc-smart-compare.php:958
-#: wpc-smart-compare.php:968
-#: wpc-smart-compare.php:978
-#: wpc-smart-compare.php:995
-#: wpc-smart-compare.php:1040
-#: wpc-smart-compare.php:1055
+#: wpc-smart-compare.php:513
+#: wpc-smart-compare.php:523
+#: wpc-smart-compare.php:569
+#: wpc-smart-compare.php:717
+#: wpc-smart-compare.php:856
+#: wpc-smart-compare.php:865
+#: wpc-smart-compare.php:887
+#: wpc-smart-compare.php:897
+#: wpc-smart-compare.php:907
+#: wpc-smart-compare.php:917
+#: wpc-smart-compare.php:927
+#: wpc-smart-compare.php:950
+#: wpc-smart-compare.php:960
+#: wpc-smart-compare.php:970
+#: wpc-smart-compare.php:980
+#: wpc-smart-compare.php:997
+#: wpc-smart-compare.php:1042
+#: wpc-smart-compare.php:1057
 msgid "No"
 msgstr ""
 
-#: wpc-smart-compare.php:513
+#: wpc-smart-compare.php:515
 msgid "Hide the comparison table and comparison bar on the cart & checkout page?"
 msgstr ""
 
-#: wpc-smart-compare.php:517
+#: wpc-smart-compare.php:519
 msgid "Hide if empty"
 msgstr ""
 
-#: wpc-smart-compare.php:523
+#: wpc-smart-compare.php:525
 msgid "Hide the comparison table and comparison bar if haven't any product."
 msgstr ""
 
-#: wpc-smart-compare.php:527
+#: wpc-smart-compare.php:529
 msgid "Limit"
 msgstr ""
 
-#: wpc-smart-compare.php:530
+#: wpc-smart-compare.php:532
 msgid "The maximum of products can be added to the comparison table."
 msgstr ""
 
-#: wpc-smart-compare.php:534
+#: wpc-smart-compare.php:536
 msgid "Comparison page"
 msgstr ""
 
-#: wpc-smart-compare.php:539
+#: wpc-smart-compare.php:541
 msgid "Choose a page"
 msgstr ""
 
-#: wpc-smart-compare.php:542
+#: wpc-smart-compare.php:544
 msgid "Add shortcode %s to display the comparison table on this page."
 msgstr ""
 
-#: wpc-smart-compare.php:547
-#: wpc-smart-compare.php:1195
+#: wpc-smart-compare.php:549
+#: wpc-smart-compare.php:1197
 msgid "Compare button"
 msgstr ""
 
-#: wpc-smart-compare.php:552
+#: wpc-smart-compare.php:554
 msgid "Type"
 msgstr ""
 
-#: wpc-smart-compare.php:555
+#: wpc-smart-compare.php:557
 msgid "Button"
 msgstr ""
 
-#: wpc-smart-compare.php:556
+#: wpc-smart-compare.php:558
 msgid "Link"
 msgstr ""
 
-#: wpc-smart-compare.php:561
+#: wpc-smart-compare.php:563
 msgid "Use icon"
 msgstr ""
 
-#: wpc-smart-compare.php:564
+#: wpc-smart-compare.php:566
 msgid "Icon on the left"
 msgstr ""
 
-#: wpc-smart-compare.php:565
+#: wpc-smart-compare.php:567
 msgid "Icon on the right"
 msgstr ""
 
-#: wpc-smart-compare.php:566
+#: wpc-smart-compare.php:568
 msgid "Icon only"
 msgstr ""
 
-#: wpc-smart-compare.php:572
+#: wpc-smart-compare.php:574
 msgid "Normal icon"
 msgstr ""
 
-#: wpc-smart-compare.php:582
+#: wpc-smart-compare.php:584
 msgid "Added icon"
 msgstr ""
 
-#: wpc-smart-compare.php:592
-#: wpc-smart-compare.php:1108
+#: wpc-smart-compare.php:594
+#: wpc-smart-compare.php:1110
 msgid "Action"
 msgstr ""
 
-#: wpc-smart-compare.php:595
+#: wpc-smart-compare.php:597
 msgid "Open comparison bar"
 msgstr ""
 
-#: wpc-smart-compare.php:596
-#: wpc-smart-compare.php:1112
-#: wpc-smart-compare.php:1131
+#: wpc-smart-compare.php:598
+#: wpc-smart-compare.php:1114
+#: wpc-smart-compare.php:1133
 msgid "Open comparison table"
 msgstr ""
 
-#: wpc-smart-compare.php:597
-#: wpc-smart-compare.php:1113
-#: wpc-smart-compare.php:1132
+#: wpc-smart-compare.php:599
+#: wpc-smart-compare.php:1115
+#: wpc-smart-compare.php:1134
 msgid "Open comparison sidebar"
 msgstr ""
 
-#: wpc-smart-compare.php:598
+#: wpc-smart-compare.php:600
 msgid "Show message"
 msgstr ""
 
-#: wpc-smart-compare.php:599
+#: wpc-smart-compare.php:601
 msgid "Add to compare solely"
 msgstr ""
 
-#: wpc-smart-compare.php:601
+#: wpc-smart-compare.php:603
 msgid "Action triggered by clicking on the compare button."
 msgstr ""
 
-#: wpc-smart-compare.php:605
+#: wpc-smart-compare.php:607
 msgid "Message position"
 msgstr ""
 
-#: wpc-smart-compare.php:608
+#: wpc-smart-compare.php:610
 msgid "right-top"
 msgstr ""
 
-#: wpc-smart-compare.php:609
+#: wpc-smart-compare.php:611
 msgid "right-bottom"
 msgstr ""
 
-#: wpc-smart-compare.php:610
+#: wpc-smart-compare.php:612
 msgid "center-top"
 msgstr ""
 
-#: wpc-smart-compare.php:611
+#: wpc-smart-compare.php:613
 msgid "center-bottom"
 msgstr ""
 
-#: wpc-smart-compare.php:612
+#: wpc-smart-compare.php:614
 msgid "left-top"
 msgstr ""
 
-#: wpc-smart-compare.php:613
+#: wpc-smart-compare.php:615
 msgid "left-bottom"
 msgstr ""
 
-#: wpc-smart-compare.php:618
+#: wpc-smart-compare.php:620
 msgid "Extra class (optional)"
 msgstr ""
 
-#: wpc-smart-compare.php:621
+#: wpc-smart-compare.php:623
 msgid "Add extra class for action button/link, split by one space."
 msgstr ""
 
-#: wpc-smart-compare.php:625
+#: wpc-smart-compare.php:627
 msgid "Position on archive page"
 msgstr ""
 
-#: wpc-smart-compare.php:630
-#: wpc-smart-compare.php:657
-msgid "Under title"
-msgstr ""
-
-#: wpc-smart-compare.php:631
-#: wpc-smart-compare.php:658
-msgid "Under rating"
-msgstr ""
-
 #: wpc-smart-compare.php:632
-msgid "Under price"
+#: wpc-smart-compare.php:659
+msgid "Under title"
 msgstr ""
 
 #: wpc-smart-compare.php:633
 #: wpc-smart-compare.php:660
-msgid "Above add to cart button"
+msgid "Under rating"
 msgstr ""
 
 #: wpc-smart-compare.php:634
-#: wpc-smart-compare.php:661
-msgid "Under add to cart button"
+msgid "Under price"
 msgstr ""
 
 #: wpc-smart-compare.php:635
-#: wpc-smart-compare.php:664
+#: wpc-smart-compare.php:662
+msgid "Above add to cart button"
+msgstr ""
+
+#: wpc-smart-compare.php:636
+#: wpc-smart-compare.php:663
+msgid "Under add to cart button"
+msgstr ""
+
+#: wpc-smart-compare.php:637
+#: wpc-smart-compare.php:666
 msgid "None (hide it)"
 msgstr ""
 
-#: wpc-smart-compare.php:652
+#: wpc-smart-compare.php:654
 msgid "Position on single page"
 msgstr ""
 
-#: wpc-smart-compare.php:659
+#: wpc-smart-compare.php:661
 msgid "Under excerpt"
 msgstr ""
 
-#: wpc-smart-compare.php:662
+#: wpc-smart-compare.php:664
 msgid "Under meta"
 msgstr ""
 
-#: wpc-smart-compare.php:663
+#: wpc-smart-compare.php:665
 msgid "Under sharing"
 msgstr ""
 
-#: wpc-smart-compare.php:681
+#: wpc-smart-compare.php:683
 msgid "Manual"
 msgstr ""
 
-#: wpc-smart-compare.php:683
+#: wpc-smart-compare.php:685
 msgid "You can use the shortcode %s, eg. %s for the product with ID is 99."
 msgstr ""
 
-#: wpc-smart-compare.php:687
+#: wpc-smart-compare.php:689
 msgid "Categories"
 msgstr ""
 
-#: wpc-smart-compare.php:702
+#: wpc-smart-compare.php:704
 msgid "All categories"
 msgstr ""
 
-#: wpc-smart-compare.php:707
+#: wpc-smart-compare.php:709
 msgid "Only show the compare button for products in selected categories."
 msgstr ""
 
-#: wpc-smart-compare.php:711
+#: wpc-smart-compare.php:713
 msgid "Remove when clicking again"
 msgstr ""
 
-#: wpc-smart-compare.php:717
+#: wpc-smart-compare.php:719
 msgid "Do you want to remove product when clicking again?"
 msgstr ""
 
-#: wpc-smart-compare.php:722
-#: wpc-smart-compare.php:1257
+#: wpc-smart-compare.php:724
+#: wpc-smart-compare.php:1259
 msgid "Comparison sidebar"
 msgstr ""
 
-#: wpc-smart-compare.php:727
-#: wpc-smart-compare.php:1017
-#: wpc-smart-compare.php:1060
+#: wpc-smart-compare.php:729
+#: wpc-smart-compare.php:1019
+#: wpc-smart-compare.php:1062
 msgid "Position"
 msgstr ""
 
-#: wpc-smart-compare.php:730
-#: wpc-smart-compare.php:1029
+#: wpc-smart-compare.php:732
+#: wpc-smart-compare.php:1031
 msgid "Right"
 msgstr ""
 
-#: wpc-smart-compare.php:731
-#: wpc-smart-compare.php:1030
+#: wpc-smart-compare.php:733
+#: wpc-smart-compare.php:1032
 msgid "Left"
 msgstr ""
 
-#: wpc-smart-compare.php:737
-#: wpc-smart-compare.php:1211
+#: wpc-smart-compare.php:739
+#: wpc-smart-compare.php:1213
 msgid "Comparison table"
 msgstr ""
 
-#: wpc-smart-compare.php:742
-#: wpc-smart-compare.php:1383
+#: wpc-smart-compare.php:744
+#: wpc-smart-compare.php:1385
 msgid "Fields"
 msgstr ""
 
-#: wpc-smart-compare.php:767
+#: wpc-smart-compare.php:769
 msgid "Please choose the fields you want to show on the comparison table. You also can drag/drop to rearrange these fields."
 msgstr ""
 
-#: wpc-smart-compare.php:794
+#: wpc-smart-compare.php:796
 msgid "Please choose the attributes you want to show on the comparison table. You also can drag/drop to rearrange these attributes."
 msgstr ""
 
-#: wpc-smart-compare.php:805
+#: wpc-smart-compare.php:807
 msgid "Add custom attribute names, split by a comma."
 msgstr ""
 
-#: wpc-smart-compare.php:816
+#: wpc-smart-compare.php:818
 msgid "Add custom field names/slugs and labels, split by a comma."
 msgstr ""
 
-#: wpc-smart-compare.php:824
+#: wpc-smart-compare.php:826
 msgid "Image size"
 msgstr ""
 
-#: wpc-smart-compare.php:848
+#: wpc-smart-compare.php:850
 msgid "Link to individual product"
 msgstr ""
 
-#: wpc-smart-compare.php:851
+#: wpc-smart-compare.php:853
 msgid "Yes, open in the same tab"
 msgstr ""
 
-#: wpc-smart-compare.php:852
+#: wpc-smart-compare.php:854
 msgid "Yes, open in the new tab"
 msgstr ""
 
-#: wpc-smart-compare.php:853
+#: wpc-smart-compare.php:855
 msgid "Yes, open quick view popup"
 msgstr ""
 
-#: wpc-smart-compare.php:859
+#: wpc-smart-compare.php:861
 msgid "\"Settings\" button"
 msgstr ""
 
-#: wpc-smart-compare.php:865
+#: wpc-smart-compare.php:867
 msgid "Show the settings popup to customize fields (show/ hide / rearrange)."
 msgstr ""
 
-#: wpc-smart-compare.php:869
+#: wpc-smart-compare.php:871
 msgid "Default settings"
 msgstr ""
 
-#: wpc-smart-compare.php:872
-#: wpc-smart-compare.php:1239
+#: wpc-smart-compare.php:874
 #: wpc-smart-compare.php:1241
-#: wpc-smart-compare.php:2084
+#: wpc-smart-compare.php:1243
+#: wpc-smart-compare.php:2086
 msgid "Hide similarities"
 msgstr ""
 
-#: wpc-smart-compare.php:875
-#: wpc-smart-compare.php:1245
+#: wpc-smart-compare.php:877
 #: wpc-smart-compare.php:1247
-#: wpc-smart-compare.php:2087
+#: wpc-smart-compare.php:1249
+#: wpc-smart-compare.php:2089
 msgid "Highlight differences"
 msgstr ""
 
-#: wpc-smart-compare.php:877
+#: wpc-smart-compare.php:879
 msgid "Check the settings that you want to enable by default."
 msgstr ""
 
-#: wpc-smart-compare.php:881
+#: wpc-smart-compare.php:883
 msgid "\"Remove\" button"
 msgstr ""
 
-#: wpc-smart-compare.php:887
+#: wpc-smart-compare.php:889
 msgid "Show remove button beside product name."
 msgstr ""
 
-#: wpc-smart-compare.php:891
+#: wpc-smart-compare.php:893
 msgid "Freeze first column"
 msgstr ""
 
-#: wpc-smart-compare.php:897
+#: wpc-smart-compare.php:899
 msgid "Freeze the first column (fields and attributes title) when scrolling horizontally."
 msgstr ""
 
-#: wpc-smart-compare.php:901
+#: wpc-smart-compare.php:903
 msgid "Freeze first row"
 msgstr ""
 
-#: wpc-smart-compare.php:907
+#: wpc-smart-compare.php:909
 msgid "Freeze the first row (product name) when scrolling vertically."
 msgstr ""
 
-#: wpc-smart-compare.php:911
+#: wpc-smart-compare.php:913
 msgid "Use perfect-scrollbar"
 msgstr ""
 
-#: wpc-smart-compare.php:917
+#: wpc-smart-compare.php:919
 msgid "Read more about %s"
 msgstr ""
 
-#: wpc-smart-compare.php:921
+#: wpc-smart-compare.php:923
 msgid "Close button"
 msgstr ""
 
-#: wpc-smart-compare.php:927
+#: wpc-smart-compare.php:929
 msgid "Enable the close button at top-right conner of comparison table?"
 msgstr ""
 
-#: wpc-smart-compare.php:932
-#: wpc-smart-compare.php:1291
+#: wpc-smart-compare.php:934
+#: wpc-smart-compare.php:1293
 msgid "Comparison bar"
 msgstr ""
 
-#: wpc-smart-compare.php:937
+#: wpc-smart-compare.php:939
 msgid "Open immediately"
 msgstr ""
 
-#: wpc-smart-compare.php:940
+#: wpc-smart-compare.php:942
 msgid "Check it if you want to open the comparison bar immediately on page loaded."
 msgstr ""
 
-#: wpc-smart-compare.php:944
+#: wpc-smart-compare.php:946
 msgid "Bubble"
 msgstr ""
 
-#: wpc-smart-compare.php:950
+#: wpc-smart-compare.php:952
 msgid "Use the bubble instead of a fully comparison bar."
 msgstr ""
 
-#: wpc-smart-compare.php:954
+#: wpc-smart-compare.php:956
 msgid "\"Print\" button"
 msgstr ""
 
-#: wpc-smart-compare.php:960
+#: wpc-smart-compare.php:962
 msgid "Show the print button."
 msgstr ""
 
-#: wpc-smart-compare.php:964
+#: wpc-smart-compare.php:966
 msgid "\"Share\" button"
 msgstr ""
 
-#: wpc-smart-compare.php:970
+#: wpc-smart-compare.php:972
 msgid "Show the share button."
 msgstr ""
 
-#: wpc-smart-compare.php:974
+#: wpc-smart-compare.php:976
 msgid "\"Add more\" button"
 msgstr ""
 
-#: wpc-smart-compare.php:980
+#: wpc-smart-compare.php:982
 msgid "Add the button to search product and add to compare list immediately."
 msgstr ""
 
-#: wpc-smart-compare.php:984
+#: wpc-smart-compare.php:986
 msgid "\"Add more\" count"
 msgstr ""
 
-#: wpc-smart-compare.php:987
+#: wpc-smart-compare.php:989
 msgid "The result count of search function when clicking on \"Add more\" button."
 msgstr ""
 
-#: wpc-smart-compare.php:991
+#: wpc-smart-compare.php:993
 msgid "\"Remove all\" button"
 msgstr ""
 
-#: wpc-smart-compare.php:997
+#: wpc-smart-compare.php:999
 msgid "Add the button to remove all products from compare immediately."
 msgstr ""
 
-#: wpc-smart-compare.php:1001
+#: wpc-smart-compare.php:1003
 msgid "Background color"
 msgstr ""
 
-#: wpc-smart-compare.php:1005
+#: wpc-smart-compare.php:1007
 msgid "Choose the background color for the comparison bar, default %s"
 msgstr ""
 
-#: wpc-smart-compare.php:1009
+#: wpc-smart-compare.php:1011
 msgid "Button color"
 msgstr ""
 
-#: wpc-smart-compare.php:1013
+#: wpc-smart-compare.php:1015
 msgid "Choose the color for the button on comparison bar, default %s"
 msgstr ""
 
-#: wpc-smart-compare.php:1020
+#: wpc-smart-compare.php:1022
 msgid "Bottom"
 msgstr ""
 
-#: wpc-smart-compare.php:1021
+#: wpc-smart-compare.php:1023
 msgid "Top"
 msgstr ""
 
-#: wpc-smart-compare.php:1026
+#: wpc-smart-compare.php:1028
 msgid "Align"
 msgstr ""
 
-#: wpc-smart-compare.php:1035
+#: wpc-smart-compare.php:1037
 msgid "Click outside to hide"
 msgstr ""
 
-#: wpc-smart-compare.php:1039
+#: wpc-smart-compare.php:1041
 msgid "Yes if empty"
 msgstr ""
 
-#: wpc-smart-compare.php:1046
-#: wpc-smart-compare.php:1373
+#: wpc-smart-compare.php:1048
+#: wpc-smart-compare.php:1375
 msgid "Quick comparison table"
 msgstr ""
 
-#: wpc-smart-compare.php:1051
+#: wpc-smart-compare.php:1053
 msgid "Enable"
 msgstr ""
 
-#: wpc-smart-compare.php:1063
+#: wpc-smart-compare.php:1065
 msgid "Above related"
 msgstr ""
 
-#: wpc-smart-compare.php:1064
+#: wpc-smart-compare.php:1066
 msgid "Under related"
 msgstr ""
 
-#: wpc-smart-compare.php:1065
+#: wpc-smart-compare.php:1067
 msgid "Replace related"
 msgstr ""
 
-#: wpc-smart-compare.php:1070
+#: wpc-smart-compare.php:1072
 msgid "Label column"
 msgstr ""
 
-#: wpc-smart-compare.php:1073
+#: wpc-smart-compare.php:1075
 msgid "Show"
 msgstr ""
 
-#: wpc-smart-compare.php:1074
+#: wpc-smart-compare.php:1076
 msgid "Hide"
 msgstr ""
 
-#: wpc-smart-compare.php:1080
-#: wpc-smart-compare.php:1483
+#: wpc-smart-compare.php:1082
+#: wpc-smart-compare.php:1485
 msgid "Menu"
 msgstr ""
 
-#: wpc-smart-compare.php:1085
+#: wpc-smart-compare.php:1087
 msgid "Menu(s)"
 msgstr ""
 
-#: wpc-smart-compare.php:1101
+#: wpc-smart-compare.php:1103
 msgid "Haven't any menu yet. Please go to Appearance > Menus to create one."
 msgstr ""
 
-#: wpc-smart-compare.php:1104
+#: wpc-smart-compare.php:1106
 msgid "Choose the menu(s) you want to add the \"compare menu\" at the end."
 msgstr ""
 
-#: wpc-smart-compare.php:1111
-#: wpc-smart-compare.php:1130
+#: wpc-smart-compare.php:1113
+#: wpc-smart-compare.php:1132
 msgid "Open comparison page"
 msgstr ""
 
-#: wpc-smart-compare.php:1115
+#: wpc-smart-compare.php:1117
 msgid "Action when clicking on the \"compare menu\"."
 msgstr ""
 
-#: wpc-smart-compare.php:1119
+#: wpc-smart-compare.php:1121
 msgid "Custom menu"
 msgstr ""
 
-#: wpc-smart-compare.php:1121
+#: wpc-smart-compare.php:1123
 msgid "button class or id"
 msgstr ""
 
-#: wpc-smart-compare.php:1122
+#: wpc-smart-compare.php:1124
 msgid "Example %s or %s"
 msgstr ""
 
-#: wpc-smart-compare.php:1123
+#: wpc-smart-compare.php:1125
 msgid "The class or id of the menu, when clicking on this menu the comparison page or comparison table will be opened."
 msgstr ""
 
-#: wpc-smart-compare.php:1127
+#: wpc-smart-compare.php:1129
 msgid "Custom menu action"
 msgstr ""
 
-#: wpc-smart-compare.php:1134
+#: wpc-smart-compare.php:1136
 msgid "Action when clicking on the \"custom menu\"."
 msgstr ""
 
-#: wpc-smart-compare.php:1138
+#: wpc-smart-compare.php:1140
 msgid "Suggestion"
 msgstr ""
 
-#: wpc-smart-compare.php:1159
+#: wpc-smart-compare.php:1161
 msgid "Leave blank to use the default text and its equivalent translation in multiple languages."
 msgstr ""
 
-#: wpc-smart-compare.php:1163
+#: wpc-smart-compare.php:1165
 msgid "Limit notice"
 msgstr ""
 
-#: wpc-smart-compare.php:1166
+#: wpc-smart-compare.php:1168
 msgid "The notice when reaching the limit. Use {limit} to show the number."
 msgstr ""
 
-#: wpc-smart-compare.php:1170
+#: wpc-smart-compare.php:1172
 msgid "Message"
 msgstr ""
 
-#: wpc-smart-compare.php:1174
+#: wpc-smart-compare.php:1176
 msgid "Added"
 msgstr ""
 
-#: wpc-smart-compare.php:1177
-#: wpc-smart-compare.php:1184
-#: wpc-smart-compare.php:1191
+#: wpc-smart-compare.php:1179
+#: wpc-smart-compare.php:1186
+#: wpc-smart-compare.php:1193
 msgid "Use {name} for product name."
 msgstr ""
 
-#: wpc-smart-compare.php:1181
+#: wpc-smart-compare.php:1183
 msgid "Removed"
 msgstr ""
 
-#: wpc-smart-compare.php:1188
+#: wpc-smart-compare.php:1190
 msgid "Exists"
 msgstr ""
 
-#: wpc-smart-compare.php:1199
-#: wpc-smart-compare.php:1279
-#: wpc-smart-compare.php:1295
+#: wpc-smart-compare.php:1201
+#: wpc-smart-compare.php:1281
+#: wpc-smart-compare.php:1297
 msgid "Button text"
 msgstr ""
 
-#: wpc-smart-compare.php:1205
+#: wpc-smart-compare.php:1207
 msgid "Button (added) text"
 msgstr ""
 
-#: wpc-smart-compare.php:1215
-#: wpc-smart-compare.php:1273
+#: wpc-smart-compare.php:1217
 #: wpc-smart-compare.php:1275
-#: wpc-smart-compare.php:1319
+#: wpc-smart-compare.php:1277
 #: wpc-smart-compare.php:1321
-#: wpc-smart-compare.php:1560
-#: wpc-smart-compare.php:1598
+#: wpc-smart-compare.php:1323
+#: wpc-smart-compare.php:1562
+#: wpc-smart-compare.php:1600
 msgid "Remove"
 msgstr ""
 
-#: wpc-smart-compare.php:1217
-#: wpc-smart-compare.php:1674
+#: wpc-smart-compare.php:1219
+#: wpc-smart-compare.php:1676
 msgid "remove"
 msgstr ""
 
-#: wpc-smart-compare.php:1221
 #: wpc-smart-compare.php:1223
-#: wpc-smart-compare.php:1267
+#: wpc-smart-compare.php:1225
 #: wpc-smart-compare.php:1269
-#: wpc-smart-compare.php:2134
-#: wpc-smart-compare.php:2179
+#: wpc-smart-compare.php:1271
+#: wpc-smart-compare.php:2136
+#: wpc-smart-compare.php:2181
 msgid "Close"
 msgstr ""
 
-#: wpc-smart-compare.php:1227
+#: wpc-smart-compare.php:1229
 msgid "Empty"
 msgstr ""
 
-#: wpc-smart-compare.php:1229
-#: wpc-smart-compare.php:1842
-#: wpc-smart-compare.php:2392
+#: wpc-smart-compare.php:1231
+#: wpc-smart-compare.php:1844
+#: wpc-smart-compare.php:2394
 msgid "No product is added to the comparison table."
 msgstr ""
 
-#: wpc-smart-compare.php:1251
+#: wpc-smart-compare.php:1253
 msgid "Select fields description"
 msgstr ""
 
-#: wpc-smart-compare.php:1253
-#: wpc-smart-compare.php:2090
+#: wpc-smart-compare.php:1255
+#: wpc-smart-compare.php:2092
 msgid "Select the fields to be shown. Others will be hidden. Drag and drop to rearrange the order."
 msgstr ""
 
-#: wpc-smart-compare.php:1261
-#: wpc-smart-compare.php:1377
+#: wpc-smart-compare.php:1263
+#: wpc-smart-compare.php:1379
 msgid "Heading"
 msgstr ""
 
-#: wpc-smart-compare.php:1281
-#: wpc-smart-compare.php:2183
+#: wpc-smart-compare.php:1283
+#: wpc-smart-compare.php:2185
 msgid "Let's Compare!"
 msgstr ""
 
-#: wpc-smart-compare.php:1285
 #: wpc-smart-compare.php:1287
-#: wpc-smart-compare.php:2184
+#: wpc-smart-compare.php:1289
+#: wpc-smart-compare.php:2186
 msgid "Continue shopping"
 msgstr ""
 
-#: wpc-smart-compare.php:1301
 #: wpc-smart-compare.php:1303
-#: wpc-smart-compare.php:2156
+#: wpc-smart-compare.php:1305
+#: wpc-smart-compare.php:2158
 msgid "Add product"
 msgstr ""
 
-#: wpc-smart-compare.php:1307
+#: wpc-smart-compare.php:1309
 msgid "Search placeholder"
 msgstr ""
 
-#: wpc-smart-compare.php:1309
-#: wpc-smart-compare.php:2063
+#: wpc-smart-compare.php:1311
+#: wpc-smart-compare.php:2065
 msgid "Type any keyword to search..."
 msgstr ""
 
-#: wpc-smart-compare.php:1313
+#: wpc-smart-compare.php:1315
 msgid "No results"
 msgstr ""
 
-#: wpc-smart-compare.php:1315
-#: wpc-smart-compare.php:1955
+#: wpc-smart-compare.php:1317
+#: wpc-smart-compare.php:1957
 msgid "No results found for \"%s\""
 msgstr ""
 
-#: wpc-smart-compare.php:1325
 #: wpc-smart-compare.php:1327
-#: wpc-smart-compare.php:2162
+#: wpc-smart-compare.php:1329
+#: wpc-smart-compare.php:2164
 msgid "Remove all"
 msgstr ""
 
-#: wpc-smart-compare.php:1331
+#: wpc-smart-compare.php:1333
 msgid "Remove all confirmation"
 msgstr ""
 
-#: wpc-smart-compare.php:1337
 #: wpc-smart-compare.php:1339
-#: wpc-smart-compare.php:2148
+#: wpc-smart-compare.php:1341
+#: wpc-smart-compare.php:2150
 msgid "Print"
 msgstr ""
 
-#: wpc-smart-compare.php:1343
 #: wpc-smart-compare.php:1345
-#: wpc-smart-compare.php:2152
+#: wpc-smart-compare.php:1347
+#: wpc-smart-compare.php:2154
 msgid "Share"
 msgstr ""
 
-#: wpc-smart-compare.php:1349
+#: wpc-smart-compare.php:1351
 msgid "Share description"
 msgstr ""
 
-#: wpc-smart-compare.php:1351
-#: wpc-smart-compare.php:2383
+#: wpc-smart-compare.php:1353
+#: wpc-smart-compare.php:2385
 msgid "Share link was generated! Now you can copy below link to share."
 msgstr ""
 
-#: wpc-smart-compare.php:1355
+#: wpc-smart-compare.php:1357
 msgid "Share on"
 msgstr ""
 
-#: wpc-smart-compare.php:1357
-#: wpc-smart-compare.php:2430
+#: wpc-smart-compare.php:1359
+#: wpc-smart-compare.php:2432
 msgid "Share on:"
 msgstr ""
 
-#: wpc-smart-compare.php:1361
+#: wpc-smart-compare.php:1363
 msgid "Share link was copied"
 msgstr ""
 
-#: wpc-smart-compare.php:1367
+#: wpc-smart-compare.php:1369
 msgid "Click outside"
 msgstr ""
 
-#: wpc-smart-compare.php:1369
-#: wpc-smart-compare.php:2143
+#: wpc-smart-compare.php:1371
+#: wpc-smart-compare.php:2145
 msgid "Click outside to hide the comparison bar"
 msgstr ""
 
-#: wpc-smart-compare.php:1379
-#: wpc-smart-compare.php:2302
+#: wpc-smart-compare.php:1381
+#: wpc-smart-compare.php:2304
 msgid "Quick Comparison"
 msgstr ""
 
-#: wpc-smart-compare.php:1387
 #: wpc-smart-compare.php:1389
-#: wpc-smart-compare.php:1788
+#: wpc-smart-compare.php:1391
+#: wpc-smart-compare.php:1790
 msgid "Name"
 msgstr ""
 
-#: wpc-smart-compare.php:1487
+#: wpc-smart-compare.php:1489
 msgid "Menu item label"
 msgstr ""
 
-#: wpc-smart-compare.php:1608
+#: wpc-smart-compare.php:1610
 msgid "There are no products on the Compare!"
 msgstr ""
 
-#: wpc-smart-compare.php:2325
+#: wpc-smart-compare.php:2327
 msgid "Before quick table"
 msgstr ""
 
-#: wpc-smart-compare.php:2326
+#: wpc-smart-compare.php:2328
 msgid "After quick table"
 msgstr ""
 
-#: wpc-smart-compare.php:2327
+#: wpc-smart-compare.php:2329
 msgid "Before quick table products"
 msgstr ""
 
-#: wpc-smart-compare.php:2328
+#: wpc-smart-compare.php:2330
 msgid "After quick table products"
 msgstr ""
 
-#: wpc-smart-compare.php:2422
+#: wpc-smart-compare.php:2424
 msgid "Facebook"
 msgstr ""
 
-#: wpc-smart-compare.php:2423
+#: wpc-smart-compare.php:2425
 msgid "Twitter"
 msgstr ""
 
-#: wpc-smart-compare.php:2424
+#: wpc-smart-compare.php:2426
 msgid "Pinterest"
 msgstr ""
 
-#: wpc-smart-compare.php:2425
+#: wpc-smart-compare.php:2427
 msgid "Mail"
 msgstr ""
