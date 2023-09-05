@@ -544,7 +544,11 @@
           return value != product_id;
         });
 
-        products.unshift(product_id);
+        if (woosc_vars.adding === 'append') {
+          products.push(product_id);
+        } else {
+          products.unshift(product_id);
+        }
 
         var products_str = products.join();
 

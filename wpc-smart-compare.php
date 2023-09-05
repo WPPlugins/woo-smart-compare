@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 5.1.4
+Version: 5.1.5
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -11,12 +11,12 @@ Domain Path: /languages/
 Requires at least: 4.0
 Tested up to: 6.0
 WC requires at least: 3.0
-WC tested up to: 6.7
+WC tested up to: 6.8
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.1.4' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.1.5' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -246,9 +246,10 @@ if ( ! function_exists( 'woosc_init' ) ) {
 							'message_added'      => self::localization( 'message_added', esc_html__( '{name} has been added to Compare list.', 'woo-smart-compare' ) ),
 							'message_removed'    => self::localization( 'message_removed', esc_html__( '{name} has been removed from the Compare list.', 'woo-smart-compare' ) ),
 							'message_exists'     => self::localization( 'message_exists', esc_html__( '{name} is already in the Compare list.', 'woo-smart-compare' ) ),
-							'open_bar'           => get_option( 'woosc_open_bar_immediately', 'no' ) === 'yes' ? 'yes' : 'no',
+							'open_bar'           => get_option( 'woosc_open_bar_immediately', 'no' ),
 							'bar_bubble'         => get_option( 'woosc_bar_bubble', 'no' ),
-							'click_again'        => get_option( 'woosc_click_again', 'no' ) === 'yes' ? 'yes' : 'no',
+							'adding'             => get_option( 'woosc_adding', 'prepend' ),
+							'click_again'        => get_option( 'woosc_click_again', 'no' ),
 							'hide_empty'         => get_option( 'woosc_hide_empty', 'no' ),
 							'click_outside'      => get_option( 'woosc_click_outside', 'yes' ),
 							'freeze_column'      => get_option( 'woosc_freeze_column', 'yes' ),
@@ -314,6 +315,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 
 				function register_settings() {
 					// settings
+					register_setting( 'woosc_settings', 'woosc_adding' );
 					register_setting( 'woosc_settings', 'woosc_open_button' );
 					register_setting( 'woosc_settings', 'woosc_open_button_action' );
 					register_setting( 'woosc_settings', 'woosc_button_type' );
@@ -420,6 +422,20 @@ if ( ! function_exists( 'woosc_init' ) ) {
                                             <th colspan="2">
 												<?php esc_html_e( 'General', 'woo-smart-compare' ); ?>
                                             </th>
+                                        </tr>
+                                        <tr>
+                                            <th><?php esc_html_e( 'Product adding', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_adding">
+                                                    <option value="prepend" <?php echo esc_attr( get_option( 'woosc_adding', 'prepend' ) === 'prepend' ? 'selected' : '' ); ?>>
+														<?php esc_html_e( 'Prepend', 'woo-smart-compare' ); ?>
+                                                    </option>
+                                                    <option value="append" <?php echo esc_attr( get_option( 'woosc_adding', 'prepend' ) === 'append' ? 'selected' : '' ); ?>>
+														<?php esc_html_e( 'Append', 'woo-smart-compare' ); ?>
+                                                    </option>
+                                                </select>
+                                                <span class="description"><?php esc_html_e( 'The new product will be added to the first or last of the list?', 'woo-smart-compare' ); ?></span>
+                                            </td>
                                         </tr>
                                         <tr>
                                             <th scope="row"><?php esc_html_e( 'Hide on cart & checkout page', 'woo-smart-compare' ); ?></th>
@@ -1607,6 +1623,8 @@ if ( ! function_exists( 'woosc_init' ) ) {
 				}
 
 				function load_data() {
+					$data = [];
+
 					if ( isset( $_REQUEST['get_data'] ) && ( sanitize_key( $_REQUEST['get_data'] ) === 'bar' ) ) {
 						$data['bar'] = self::get_bar();
 					}
@@ -1621,7 +1639,6 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					}
 
 					wp_send_json( $data );
-					wp_die();
 				}
 
 				function get_bar() {
