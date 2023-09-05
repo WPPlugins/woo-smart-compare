@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 5.3.2
+Version: 5.3.3
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -16,7 +16,7 @@ WC tested up to: 7.1
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.3.2' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.3.3' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -171,6 +171,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 
 						if ( $page_slug !== '' ) {
 							add_rewrite_rule( '^' . $page_slug . '/([\w]+)/?', 'index.php?page_id=' . $page_id . '&woosc_id=$matches[1]', 'top' );
+							add_rewrite_rule( '(.*?)/' . $page_slug . '/([\w]+)/?', 'index.php?page_id=' . $page_id . '&woosc_id=$matches[2]', 'top' );
 						}
 					}
 
@@ -225,8 +226,14 @@ if ( ! function_exists( 'woosc_init' ) ) {
 				}
 
 				public static function get_setting( $name, $default = false ) {
-					if ( ! empty( self::$settings ) && isset( self::$settings[ $name ] ) ) {
-						$setting = self::$settings[ $name ];
+					$settings = self::get_settings();
+
+					if ( ! empty( $settings ) ) {
+						if ( isset( $settings[ $name ] ) ) {
+							$setting = $settings[ $name ];
+						} else {
+							$setting = $default;
+						}
 					} else {
 						$setting = get_option( 'woosc_' . $name, $default );
 					}
