@@ -150,6 +150,7 @@
 .woosc-popup .woosc-popup-inner .woosc-popup-content .woosc-popup-content-inner .woosc-search-result ul li .item-inner .item-image img {
     width: 48px;
     height: 48px;
+    margin: 0;
     border-radius: 2px;
     -moz-border-radius: 2px;
     -webkit-border-radius: 2px;
@@ -490,11 +491,11 @@
 
 .woosc-area .woosc-inner .woosc-table .woosc-table-inner .woosc-table-items table tbody tr.tr-image img {
     display: block;
-    width: 100%;
+    max-width: 100%;
+    height: auto;
     margin: 0;
     padding: 0;
     border: none;
-    height: auto;
     border-radius: 2px;
     -moz-border-radius: 2px;
     -webkit-border-radius: 2px;
@@ -884,6 +885,7 @@
     width: 48px;
     height: 48px;
     cursor: move;
+    margin: 0;
     z-index: 6;
     border-radius: 2px;
     -moz-border-radius: 2px;
@@ -1258,6 +1260,11 @@ body.woocommerce-cart .woosc-hide-checkout, body.woocommerce-checkout .woosc-hid
     visibility: visible;
 }
 
+.woosc-sidebar .woosc-sidebar-items .woosc-sidebar-no-items {
+    padding: 20px;
+    text-align: center;
+}
+
 .woosc-sidebar .woosc-sidebar-top {
     flex: 0 0 auto;
     height: 48px;
@@ -1336,6 +1343,7 @@ body.woocommerce-cart .woosc-hide-checkout, body.woocommerce-checkout .woosc-hid
 .woosc-sidebar-item .woosc-sidebar-item-thumb img {
     width: 100%;
     height: auto;
+    margin: 0;
 }
 
 .woosc-sidebar-item .woosc-sidebar-item-info {

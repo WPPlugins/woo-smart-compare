@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 5.1.2
+Version: 5.1.3
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -11,12 +11,12 @@ Domain Path: /languages/
 Requires at least: 4.0
 Tested up to: 6.0
 WC requires at least: 3.0
-WC tested up to: 6.6
+WC tested up to: 6.7
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.1.2' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.1.3' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -514,7 +514,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 													}
 
 													foreach ( $pos_a as $k => $p ) {
-														echo '<option value="' . esc_attr( $k ) . '" ' . ( ( $k === $btn_a ) || ( empty( $btn_a ) && empty( $k ) ) ? 'selected' : '' ) . '>' . esc_html( $p ) . '</option>';
+														echo '<option value="' . esc_attr( $k ) . '" ' . ( ( strval( $k ) === strval( $btn_a ) ) || ( $k === $btn_a ) || ( empty( $btn_a ) && empty( $k ) ) ? 'selected' : '' ) . '>' . esc_html( $p ) . '</option>';
 													}
 													?>
                                                 </select>
@@ -543,7 +543,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 													}
 
 													foreach ( $pos_s as $k => $p ) {
-														echo '<option value="' . esc_attr( $k ) . '" ' . ( ( $k === $btn_s ) || ( empty( $btn_s ) && empty( $k ) ) ? 'selected' : '' ) . '>' . esc_html( $p ) . '</option>';
+														echo '<option value="' . esc_attr( $k ) . '" ' . ( ( strval( $k ) === strval( $btn_s ) ) || ( $k === $btn_s ) || ( empty( $btn_s ) && empty( $k ) ) ? 'selected' : '' ) . '>' . esc_html( $p ) . '</option>';
 													}
 													?>
                                                 </select>
@@ -1648,6 +1648,8 @@ if ( ! function_exists( 'woosc_init' ) ) {
 							$sidebar .= '<div class="woosc-sidebar-item-action">' . do_shortcode( '[add_to_cart style="" show_price="false" id="' . esc_attr( $product_id ) . '"]' ) . '</div>';
 							$sidebar .= '</div></div>';
 						}
+					} else {
+						$sidebar .= '<div class="woosc-sidebar-no-items">' . esc_html__( 'There are no products on the Compare!', 'woo-smart-compare' ) . '</div>';
 					}
 
 					return apply_filters( 'woosc_get_sidebar', $sidebar );
