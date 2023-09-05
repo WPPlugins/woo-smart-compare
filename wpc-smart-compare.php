@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 5.1.0
+Version: 5.1.1
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -16,7 +16,7 @@ WC tested up to: 6.6
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.1.0' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '5.1.1' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -416,33 +416,6 @@ if ( ! function_exists( 'woosc_init' ) ) {
 													'option_none_value' => '',
 												) ); ?>
                                                 <span class="description"><?php printf( esc_html__( 'Add shortcode %s to display the compare table on this page.', 'woo-smart-compare' ), '<code>[woosc_list]</code>' ); ?></span>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th scope="row"><?php esc_html_e( 'Custom button', 'woo-smart-compare' ); ?></th>
-                                            <td>
-                                                <input type="text" name="woosc_open_button" class="regular-text"
-                                                       value="<?php echo get_option( 'woosc_open_button', '' ); ?>"
-                                                       placeholder="<?php esc_html_e( 'button class or id', 'woo-smart-compare' ); ?>"/>
-                                                <span class="description"><?php printf( esc_html__( 'Example %s or %s', 'woo-smart-compare' ), '<code>.open-compare-btn</code>', '<code>#open-compare-btn</code>' ); ?></span>
-                                                <p class="description"><?php esc_html_e( 'The class or id of the button, when clicking on this button the compare page or compare table will be opened.', 'woo-smart-compare' ); ?></p>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <th scope="row"><?php esc_html_e( 'Custom button action', 'woo-smart-compare' ); ?></th>
-                                            <td>
-                                                <select name="woosc_open_button_action">
-                                                    <option value="open_page" <?php echo esc_attr( get_option( 'woosc_open_button_action', 'open_popup' ) === 'open_page' ? 'selected' : '' ); ?>>
-														<?php esc_html_e( 'Open compare page', 'woo-smart-compare' ); ?>
-                                                    </option>
-                                                    <option value="open_popup" <?php echo esc_attr( get_option( 'woosc_open_button_action', 'open_popup' ) === 'open_popup' ? 'selected' : '' ); ?>>
-														<?php esc_html_e( 'Open compare table', 'woo-smart-compare' ); ?>
-                                                    </option>
-                                                    <option value="open_sidebar" <?php echo esc_attr( get_option( 'woosc_open_button_action', 'open_popup' ) === 'open_sidebar' ? 'selected' : '' ); ?>>
-														<?php esc_html_e( 'Open compare sidebar', 'woo-smart-compare' ); ?>
-                                                    </option>
-                                                </select>
-                                                <span class="description"><?php esc_html_e( 'Action when clicking on the "custom button".', 'woo-smart-compare' ); ?></span>
                                             </td>
                                         </tr>
                                         <tr class="heading">
@@ -1061,6 +1034,33 @@ if ( ! function_exists( 'woosc_init' ) ) {
                                                     </option>
                                                 </select>
                                                 <span class="description"><?php esc_html_e( 'Action when clicking on the "compare menu".', 'woo-smart-compare' ); ?></span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Custom menu', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" name="woosc_open_button" class="regular-text"
+                                                       value="<?php echo get_option( 'woosc_open_button', '' ); ?>"
+                                                       placeholder="<?php esc_html_e( 'button class or id', 'woo-smart-compare' ); ?>"/>
+                                                <span class="description"><?php printf( esc_html__( 'Example %s or %s', 'woo-smart-compare' ), '<code>.open-compare-btn</code>', '<code>#open-compare-btn</code>' ); ?></span>
+                                                <p class="description"><?php esc_html_e( 'The class or id of the menu, when clicking on this menu the compare page or compare table will be opened.', 'woo-smart-compare' ); ?></p>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Custom menu action', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_open_button_action">
+                                                    <option value="open_page" <?php echo esc_attr( get_option( 'woosc_open_button_action', 'open_popup' ) === 'open_page' ? 'selected' : '' ); ?>>
+														<?php esc_html_e( 'Open compare page', 'woo-smart-compare' ); ?>
+                                                    </option>
+                                                    <option value="open_popup" <?php echo esc_attr( get_option( 'woosc_open_button_action', 'open_popup' ) === 'open_popup' ? 'selected' : '' ); ?>>
+														<?php esc_html_e( 'Open compare table', 'woo-smart-compare' ); ?>
+                                                    </option>
+                                                    <option value="open_sidebar" <?php echo esc_attr( get_option( 'woosc_open_button_action', 'open_popup' ) === 'open_sidebar' ? 'selected' : '' ); ?>>
+														<?php esc_html_e( 'Open compare sidebar', 'woo-smart-compare' ); ?>
+                                                    </option>
+                                                </select>
+                                                <span class="description"><?php esc_html_e( 'Action when clicking on the "custom menu".', 'woo-smart-compare' ); ?></span>
                                             </td>
                                         </tr>
                                         <tr class="submit">
