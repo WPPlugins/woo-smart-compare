@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 6.1.2
+Version: 6.1.3
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -18,7 +18,7 @@ use Automattic\WooCommerce\Utilities\FeaturesUtil;
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '6.1.2' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '6.1.3' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -395,7 +395,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					$active_tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : 'settings';
 					?>
                     <div class="wpclever_settings_page wrap">
-                        <h1 class="wpclever_settings_page_title"><?php echo esc_html__( 'WPC Smart Compare', 'woo-smart-compare' ) . ' ' . WOOSC_VERSION; ?></h1>
+                        <h1 class="wpclever_settings_page_title"><?php echo esc_html__( 'WPC Smart Compare', 'woo-smart-compare' ) . ' ' . WOOSC_VERSION . ' ' . ( defined( 'WOOSC_PREMIUM' ) ? '<span class="premium" style="display: none">' . esc_html__( 'Premium', 'woo-smart-compare' ) . '</span>' : '' ); ?></h1>
                         <div class="wpclever_settings_page_desc about-text">
                             <p>
 								<?php printf( esc_html__( 'Thank you for using our plugin! If you are satisfied, please reward it a full five-star %s rating.', 'woo-smart-compare' ), '<span style="color:#ffb900">&#9733;&#9733;&#9733;&#9733;&#9733;</span>' ); ?>
@@ -809,10 +809,10 @@ if ( ! function_exists( 'woosc_init' ) ) {
                                                         </select>
                                                         <button type="button" class="button woosc-field-add" data-setting="fields6"><?php esc_html_e( '+ Add', 'woo-smart-compare' ); ?></button>
                                                     </div>
-                                                    <p class="description" style="color: #c9356e">
+                                                    <span class="description" style="color: #c9356e">
                                                         * Adding attribute/custom-attribute/custom-field only available on Premium Version. Click
                                                         <a href="https://wpclever.net/downloads/smart-compare?utm_source=pro&utm_medium=woosc&utm_campaign=wporg" target="_blank">here</a> to buy, just $29!
-                                                    </p>
+                                                    </span>
                                                 </div>
                                             </td>
                                         </tr>
@@ -864,12 +864,16 @@ if ( ! function_exists( 'woosc_init' ) ) {
                                         <tr>
                                             <th scope="row"><?php esc_html_e( 'Default settings', 'woo-smart-compare' ); ?></th>
                                             <td>
-                                                <label><input type="checkbox" name="woosc_settings[default_settings][]" value="hide_similarities" <?php echo esc_attr( in_array( 'hide_similarities', self::get_setting( 'default_settings', [] ) ) ? 'checked' : '' ); ?>/>
-													<?php esc_html_e( 'Hide similarities', 'woo-smart-compare' ); ?>
-                                                </label><br/>
-                                                <label><input type="checkbox" name="woosc_settings[default_settings][]" value="highlight_differences" <?php echo esc_attr( in_array( 'highlight_differences', self::get_setting( 'default_settings', [] ) ) ? 'checked' : '' ); ?>/>
-													<?php esc_html_e( 'Highlight differences', 'woo-smart-compare' ); ?>
-                                                </label><br/>
+                                                <ul>
+                                                    <li>
+                                                        <label><input type="checkbox" name="woosc_settings[default_settings][]" value="hide_similarities" <?php echo esc_attr( in_array( 'hide_similarities', self::get_setting( 'default_settings', [] ) ) ? 'checked' : '' ); ?>/>
+															<?php esc_html_e( 'Hide similarities', 'woo-smart-compare' ); ?>
+                                                        </label></li>
+                                                    <li>
+                                                        <label><input type="checkbox" name="woosc_settings[default_settings][]" value="highlight_differences" <?php echo esc_attr( in_array( 'highlight_differences', self::get_setting( 'default_settings', [] ) ) ? 'checked' : '' ); ?>/>
+															<?php esc_html_e( 'Highlight differences', 'woo-smart-compare' ); ?>
+                                                        </label></li>
+                                                </ul>
                                                 <span class="description"><?php esc_html_e( 'Check the settings that you want to enable by default.', 'woo-smart-compare' ); ?></span>
                                             </td>
                                         </tr>
@@ -1162,10 +1166,10 @@ if ( ! function_exists( 'woosc_init' ) ) {
                                                         </select>
                                                         <button type="button" class="button woosc-field-add" data-setting="quick_fields6"><?php esc_html_e( '+ Add', 'woo-smart-compare' ); ?></button>
                                                     </div>
-                                                    <p class="description" style="color: #c9356e">
+                                                    <span class="description" style="color: #c9356e">
                                                         * Adding attribute/custom-attribute/custom-field only available on Premium Version. Click
                                                         <a href="https://wpclever.net/downloads/smart-compare?utm_source=pro&utm_medium=woosc&utm_campaign=wporg" target="_blank">here</a> to buy, just $29!
-                                                    </p>
+                                                    </span>
                                                 </div>
                                             </td>
                                         </tr>
@@ -1186,11 +1190,14 @@ if ( ! function_exists( 'woosc_init' ) ) {
 												$nav_menus = get_terms( 'nav_menu', $nav_args );
 
 												if ( $nav_menus ) {
+													echo '<ul>';
 													$saved_menus = self::get_setting( 'menus', [] );
 
 													foreach ( $nav_menus as $nav_id => $nav_name ) {
-														echo '<input type="checkbox" name="woosc_settings[menus][]" value="' . $nav_id . '" ' . ( is_array( $saved_menus ) && in_array( $nav_id, $saved_menus, false ) ? 'checked' : '' ) . '/><label>' . $nav_name . '</label><br/>';
+														echo '<li><label><input type="checkbox" name="woosc_settings[menus][]" value="' . $nav_id . '" ' . ( is_array( $saved_menus ) && in_array( $nav_id, $saved_menus ) ? 'checked' : '' ) . '/> ' . $nav_name . '</label></li>';
 													}
+
+													echo '</ul>';
 												} else {
 													echo '<p>' . esc_html__( 'Haven\'t any menu yet. Please go to Appearance > Menus to create one.', 'woo-smart-compare' ) . '</p>';
 												}
@@ -1243,7 +1250,14 @@ if ( ! function_exists( 'woosc_init' ) ) {
                                         <tr>
                                             <td colspan="2">
                                                 To display custom engaging real-time messages on any wished positions, please install
-                                                <a href="https://wordpress.org/plugins/wpc-smart-messages/" target="_blank">WPC Smart Messages for WooCommerce</a> plugin. It's free!
+                                                <a href="https://wordpress.org/plugins/wpc-smart-messages/" target="_blank">WPC Smart Messages</a> plugin. It's free!
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2">
+                                                Wanna save your precious time working on variations? Try our brand-new free plugin
+                                                <a href="https://wordpress.org/plugins/wpc-variation-bulk-editor/" target="_blank">WPC Variation Bulk Editor</a> and
+                                                <a href="https://wordpress.org/plugins/wpc-variation-duplicator/" target="_blank">WPC Variation Duplicator</a>.
                                             </td>
                                         </tr>
                                         <tr class="submit">
