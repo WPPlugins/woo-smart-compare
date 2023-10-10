@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 6.1.3
+Version: 6.1.4
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -18,7 +18,7 @@ use Automattic\WooCommerce\Utilities\FeaturesUtil;
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '6.1.3' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '6.1.4' );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -241,15 +241,16 @@ if ( ! function_exists( 'woosc_init' ) ) {
 				function login( $user_login, $user ) {
 					if ( isset( $user->data->ID ) ) {
 						$hash          = self::get_setting( 'hash', '6' );
+						$user_key      = self::get_user_key( $user->data->ID );
 						$user_products = get_user_meta( $user->data->ID, 'woosc_products', true );
 						$user_fields   = get_user_meta( $user->data->ID, 'woosc_fields_' . $hash, true );
 
 						if ( ! empty( $user_products ) ) {
-							setcookie( 'woosc_products_' . md5( 'woosc' . $user->data->ID ), $user_products, time() + 604800, '/' );
+							setcookie( 'woosc_products_' . $user_key, $user_products, time() + 604800, '/' );
 						}
 
 						if ( ! empty( $user_fields ) ) {
-							setcookie( 'woosc_fields_' . $hash . '_' . md5( 'woosc' . $user->data->ID ), $user_fields, time() + 604800, '/' );
+							setcookie( 'woosc_fields_' . $hash . '_' . $user_key, $user_fields, time() + 604800, '/' );
 						}
 					}
 				}
@@ -293,7 +294,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 							'ajax_url'           => admin_url( 'admin-ajax.php' ),
 							'nonce'              => wp_create_nonce( 'woosc-security' ),
 							'hash'               => self::get_setting( 'hash', '6' ),
-							'user_id'            => md5( 'woosc' . get_current_user_id() ),
+							'user_id'            => self::get_user_key(),
 							'page_url'           => self::get_page_url(),
 							'open_button'        => esc_attr( self::get_setting( 'open_button', '' ) ),
 							'open_button_action' => self::get_setting( 'open_button_action', 'open_popup' ),
@@ -1618,12 +1619,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 				function get_bar() {
 					// get items
 					$bar      = '';
-					$products = [];
-					$cookie   = 'woosc_products_' . md5( 'woosc' . get_current_user_id() );
-
-					if ( isset( $_COOKIE[ $cookie ] ) && ! empty( $_COOKIE[ $cookie ] ) ) {
-						$products = explode( ',', sanitize_text_field( $_COOKIE[ $cookie ] ) );
-					}
+					$products = self::get_products();
 
 					if ( ! empty( $products ) ) {
 						foreach ( $products as $product_id ) {
@@ -1647,13 +1643,8 @@ if ( ! function_exists( 'woosc_init' ) ) {
 				function get_sidebar() {
 					// get items
 					$sidebar  = '';
-					$products = [];
 					$link     = self::get_setting( 'link', 'yes' );
-					$cookie   = 'woosc_products_' . md5( 'woosc' . get_current_user_id() );
-
-					if ( isset( $_COOKIE[ $cookie ] ) && ! empty( $_COOKIE[ $cookie ] ) ) {
-						$products = explode( ',', sanitize_text_field( $_COOKIE[ $cookie ] ) );
-					}
+					$products = self::get_products();
 
 					if ( ! empty( $products ) ) {
 						foreach ( $products as $product_id ) {
@@ -1698,26 +1689,20 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					$is_share      = false;
 
 					if ( is_null( $products ) ) {
-						$products = [];
-
 						if ( get_query_var( 'woosc_id' ) ) {
 							$is_share = true;
 							$key      = get_query_var( 'woosc_id' );
 							$products = explode( ',', get_option( 'woosc_list_' . $key ) ?: '' );
 						} else {
-							$cookie = 'woosc_products_' . md5( 'woosc' . get_current_user_id() );
-
-							if ( isset( $_COOKIE[ $cookie ] ) && ! empty( $_COOKIE[ $cookie ] ) ) {
-								if ( is_user_logged_in() ) {
-									update_user_meta( get_current_user_id(), 'woosc_products', sanitize_text_field( $_COOKIE[ $cookie ] ) );
-								}
-
-								$products = explode( ',', sanitize_text_field( $_COOKIE[ $cookie ] ) );
+							if ( is_user_logged_in() ) {
+								update_user_meta( get_current_user_id(), 'woosc_products', self::get_products( 'string' ) );
 							}
+
+							$products = self::get_products();
 						}
 					}
 
-					if ( is_array( $products ) && ( count( $products ) > 0 ) ) {
+					if ( ! empty( $products ) ) {
 						$link   = self::get_setting( 'link', 'yes' );
 						$remove = self::get_setting( 'remove', 'yes' ) === 'yes';
 						$fields = self::get_fields( $context );
@@ -1978,23 +1963,24 @@ if ( ! function_exists( 'woosc_init' ) ) {
 						return false;
 					}
 
-					$user_id       = get_current_user_id();
-					$cookie        = 'woosc_products_' . md5( 'woosc' . $user_id );
-					$user_products = isset( $_COOKIE[ $cookie ] ) ? explode( ',', sanitize_text_field( $_COOKIE[ $cookie ] ) ) : [];
+					$products = self::get_products();
 
 					// move product to the first
-					array_unshift( $user_products, $product_id );
-					$user_products = array_unique( $user_products );
+					array_unshift( $products, $product_id );
+					$products = array_unique( $products );
 
-					if ( $user_id ) {
+					if ( $user_id = get_current_user_id() ) {
 						// update user meta
-						update_user_meta( $user_id, 'woosc_products', implode( ',', $user_products ) );
+						update_user_meta( $user_id, 'woosc_products', implode( ',', $products ) );
 					}
 
-					setcookie( $cookie, implode( ',', $user_products ), time() + 604800, '/' );
+					$cookie = 'woosc_products_' . self::get_user_key();
+					setcookie( $cookie, implode( ',', $products ), time() + 604800, '/' );
 
 					// redirect to compare page
 					wp_safe_redirect( self::get_page_url() );
+
+					return null;
 				}
 
 				function get_category_slug_by_id( $id ) {
@@ -2008,15 +1994,10 @@ if ( ! function_exists( 'woosc_init' ) ) {
 				function ajax_search() {
 					check_ajax_referer( 'woosc-security', 'nonce' );
 
-					$keyword  = sanitize_text_field( $_POST['keyword'] );
-					$cats     = self::get_setting( 'search_cats', [] );
-					$products = $related = [];
-					$cookie   = 'woosc_products_' . md5( 'woosc' . get_current_user_id() );
-
-					if ( isset( $_COOKIE[ $cookie ] ) && ! empty( $_COOKIE[ $cookie ] ) ) {
-						$products = explode( ',', sanitize_text_field( $_COOKIE[ $cookie ] ) );
-					}
-
+					$keyword        = sanitize_text_field( $_POST['keyword'] );
+					$cats           = self::get_setting( 'search_cats', [] );
+					$related        = [];
+					$products       = self::get_products();
 					$args['status'] = [ 'publish' ];
 					$args['limit']  = self::get_setting( 'search_count', 10 );
 
@@ -2084,12 +2065,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 				function ajax_share() {
 					check_ajax_referer( 'woosc-security', 'nonce' );
 
-					$products = '';
-					$cookie   = 'woosc_products_' . md5( 'woosc' . get_current_user_id() );
-
-					if ( isset( $_COOKIE[ $cookie ] ) && ! empty( $_COOKIE[ $cookie ] ) ) {
-						$products = sanitize_text_field( $_COOKIE[ $cookie ] );
-					}
+					$products = self::get_products( 'string' );
 
 					if ( ! empty( $products ) ) {
 						$hash = md5( $products );
@@ -2405,9 +2381,9 @@ if ( ! function_exists( 'woosc_init' ) ) {
 
 				function get_cookie_fields( $saved_fields ) {
 					$hash          = self::get_setting( 'hash', '6' );
-					$cookie_fields = 'woosc_fields_' . $hash . '_' . md5( 'woosc' . get_current_user_id() );
+					$cookie_fields = 'woosc_fields_' . $hash . '_' . self::get_user_key();
 
-					if ( isset( $_COOKIE[ $cookie_fields ] ) && ! empty( $_COOKIE[ $cookie_fields ] ) ) {
+					if ( ! empty( $_COOKIE[ $cookie_fields ] ) ) {
 						$fields = explode( ',', sanitize_text_field( $_COOKIE[ $cookie_fields ] ) );
 					} else {
 						$fields = $saved_fields;
@@ -2418,7 +2394,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 
 				function get_cookie_settings( $saved_settings ) {
 					$hash            = self::get_setting( 'hash', '6' );
-					$cookie_settings = 'woosc_settings_' . $hash . '_' . md5( 'woosc' . get_current_user_id() );
+					$cookie_settings = 'woosc_settings_' . $hash . '_' . self::get_user_key();
 
 					if ( isset( $_COOKIE[ $cookie_settings ] ) ) {
 						$settings = explode( ',', sanitize_text_field( $_COOKIE[ $cookie_settings ] ) );
@@ -2584,47 +2560,63 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					$setting = isset( $_POST['setting'] ) ? sanitize_key( $_POST['setting'] ) : '';
 
 					if ( ! empty( $type ) && ! empty( $field ) && ! empty( $setting ) ) {
-						$key   = self::generate_key( 4, true );
-						$title = '';
-
-						switch ( $type ) {
-							case 'default':
-								if ( isset( self::$fields[ $field ] ) ) {
-									$title = self::$fields[ $field ];
+						if ( ( $type === 'attribute' ) && ( $field === 'all' ) ) {
+							// all attributes
+							if ( $taxonomies = get_object_taxonomies( 'product', 'objects' ) ) {
+								foreach ( $taxonomies as $taxonomy ) {
+									if ( substr( $taxonomy->name, 0, 3 ) === 'pa_' ) {
+										$key = self::generate_key( 4, true );
+										self::add_field_html( $key, $setting, $type, $taxonomy->name, wc_attribute_label( $taxonomy->name ) );
+									}
 								}
+							}
+						} else {
+							$key   = self::generate_key( 4, true );
+							$title = '';
 
-								break;
-							case 'attribute':
-								$title = wc_attribute_label( $field );
+							switch ( $type ) {
+								case 'default':
+									if ( isset( self::$fields[ $field ] ) ) {
+										$title = self::$fields[ $field ];
+									}
 
-								break;
-							case 'custom_attribute':
-								$title = esc_html__( 'Custom attribute', 'woo-smart-compare' );
+									break;
+								case 'attribute':
+									$title = wc_attribute_label( $field );
 
-								break;
-							case 'custom_field':
-								$title = esc_html__( 'Custom field', 'woo-smart-compare' );
+									break;
+								case 'custom_attribute':
+									$title = esc_html__( 'Custom attribute', 'woo-smart-compare' );
 
-								break;
-							case 'shortcode':
-								$title = esc_html__( 'Custom text/shortcode', 'woo-smart-compare' );
+									break;
+								case 'custom_field':
+									$title = esc_html__( 'Custom field', 'woo-smart-compare' );
 
-								break;
+									break;
+								case 'shortcode':
+									$title = esc_html__( 'Custom text/shortcode', 'woo-smart-compare' );
+
+									break;
+							}
+
+							self::add_field_html( $key, $setting, $type, $field, $title );
 						}
-
-						echo '<div class="woosc-field woosc-field-' . $key . ' woosc-field-type-' . $type . '">';
-						echo '<span class="move">' . esc_html__( 'move', 'woo-smart-compare' ) . '</span>';
-						echo '<span class="info">';
-						echo '<span class="title">' . esc_html( $title ) . '</span>';
-						echo '<input class="woosc-field-type" type="hidden" name="woosc_settings[' . $setting . '][' . $key . '][type]" value="' . esc_attr( $type ) . '"/>';
-						echo '<input class="woosc-field-name" type="text" name="woosc_settings[' . $setting . '][' . $key . '][name]" value="' . esc_attr( $field ) . '" placeholder="' . esc_attr__( 'name', 'woo-smart-compare' ) . '"/>';
-						echo '<input class="woosc-field-label" type="text" name="woosc_settings[' . $setting . '][' . $key . '][label]" value="" placeholder="' . esc_attr__( 'label', 'woo-smart-compare' ) . '"/>';
-						echo '</span>';
-						echo '<span class="remove">&times;</span>';
-						echo '</div>';
 					}
 
 					wp_die();
+				}
+
+				function add_field_html( $key, $setting, $type, $field, $title ) {
+					echo '<div class="woosc-field woosc-field-' . $key . ' woosc-field-type-' . $type . '">';
+					echo '<span class="move">' . esc_html__( 'move', 'woo-smart-compare' ) . '</span>';
+					echo '<span class="info">';
+					echo '<span class="title">' . esc_html( $title ) . '</span>';
+					echo '<input class="woosc-field-type" type="hidden" name="woosc_settings[' . $setting . '][' . $key . '][type]" value="' . esc_attr( $type ) . '"/>';
+					echo '<input class="woosc-field-name" type="text" name="woosc_settings[' . $setting . '][' . $key . '][name]" value="' . esc_attr( $field ) . '" placeholder="' . esc_attr__( 'name', 'woo-smart-compare' ) . '"/>';
+					echo '<input class="woosc-field-label" type="text" name="woosc_settings[' . $setting . '][' . $key . '][label]" value="" placeholder="' . esc_attr__( 'label', 'woo-smart-compare' ) . '"/>';
+					echo '</span>';
+					echo '<span class="remove">&times;</span>';
+					echo '</div>';
 				}
 
 				function get_page_id() {
@@ -2683,17 +2675,6 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					return $output;
 				}
 
-				public static function woosc_get_count() {
-					$products = [];
-					$cookie   = 'woosc_products_' . md5( 'woosc' . get_current_user_id() );
-
-					if ( isset( $_COOKIE[ $cookie ] ) && ! empty( $_COOKIE[ $cookie ] ) ) {
-						$products = explode( ',', sanitize_text_field( $_COOKIE[ $cookie ] ) );
-					}
-
-					return apply_filters( 'woosc_get_count', count( $products ) );
-				}
-
 				public static function woosc_get_page_url() {
 					$page_id  = self::get_setting( 'page_id' );
 					$page_url = ! empty( $page_id ) ? get_permalink( $page_id ) : '#';
@@ -2707,6 +2688,35 @@ if ( ! function_exists( 'woosc_init' ) ) {
 
 				public static function get_url() {
 					return self::woosc_get_page_url();
+				}
+
+				public static function get_user_key( $user_id = 0 ) {
+					if ( ! $user_id ) {
+						$user_id = get_current_user_id();
+					}
+
+					return apply_filters( 'woosc_get_user_key', md5( 'woosc' . $user_id ), $user_id );
+				}
+
+				public static function get_products( $type = 'array' ) {
+					$products = $type === 'string' ? '' : [];
+					$cookie   = 'woosc_products_' . self::get_user_key();
+
+					if ( ! empty( $_COOKIE[ $cookie ] ) ) {
+						if ( $type === 'string' ) {
+							$products = sanitize_text_field( $_COOKIE[ $cookie ] );
+						} else {
+							$products = explode( ',', sanitize_text_field( $_COOKIE[ $cookie ] ) );
+						}
+					}
+
+					return apply_filters( 'woosc_get_products', $products, $type );
+				}
+
+				public static function woosc_get_count() {
+					$products = self::get_products();
+
+					return apply_filters( 'woosc_get_count', count( $products ) );
 				}
 
 				public static function get_count() {
@@ -2731,13 +2741,54 @@ if ( ! function_exists( 'woosc_init' ) ) {
 							}
 
 							foreach ( $saved_fields as $saved_field ) {
-								if ( ! in_array( $saved_field, [
-									'attributes',
-									'custom_attributes',
-									'custom_fields'
-								] ) ) {
-									$sk = self::generate_key( 4, true );
+								$sk = self::generate_key( 4, true );
 
+								if ( $saved_field === 'attributes' ) {
+									if ( ( $saved_attributes = self::get_setting( 'quick_attributes' ) ) && is_array( $saved_attributes ) && ! empty( $saved_attributes ) ) {
+										foreach ( $saved_attributes as $saved_attribute ) {
+											$sk_a = self::generate_key( 4, true );
+
+											$saved_fields6[ $sk_a ] = [
+												'type' => 'attribute',
+												'name' => 'pa_' . $saved_attribute,
+											];
+										}
+									}
+								} elseif ( $saved_field === 'custom_attributes' ) {
+									if ( ( $custom_attributes = explode( ',', self::get_setting( 'quick_custom_attributes' ) ) ) && is_array( $custom_attributes ) && ! empty( $custom_attributes ) ) {
+										foreach ( $custom_attributes as $custom_attribute ) {
+											if ( ! empty( $custom_attribute ) ) {
+												$sk_ca = self::generate_key( 4, true );
+
+												$saved_fields6[ $sk_ca ] = [
+													'type'  => 'custom_attribute',
+													'name'  => $custom_attribute,
+													'label' => $custom_attribute,
+												];
+											}
+										}
+									}
+								} elseif ( $saved_field === 'custom_fields' ) {
+									if ( ( $custom_fields = explode( ',', self::get_setting( 'quick_custom_fields' ) ) ) && is_array( $custom_fields ) && ! empty( $custom_fields ) ) {
+										foreach ( $custom_fields as $custom_field ) {
+											if ( ! empty( $custom_field ) ) {
+												$custom_field_arr   = explode( '|', $custom_field );
+												$custom_field_name  = isset( $custom_field_arr[0] ) ? trim( $custom_field_arr[0] ) : '';
+												$custom_field_label = isset( $custom_field_arr[1] ) ? trim( $custom_field_arr[1] ) : $custom_field_name;
+
+												if ( ! empty( $custom_field_name ) ) {
+													$sk_cf = self::generate_key( 4, true );
+
+													$saved_fields6[ $sk_cf ] = [
+														'type'  => 'custom_field',
+														'name'  => $custom_field_name,
+														'label' => $custom_field_label,
+													];
+												}
+											}
+										}
+									}
+								} else {
 									$saved_fields6[ $sk ] = [
 										'type' => 'default',
 										'name' => $saved_field
@@ -2758,13 +2809,54 @@ if ( ! function_exists( 'woosc_init' ) ) {
 							}
 
 							foreach ( $saved_fields as $saved_field ) {
-								if ( ! in_array( $saved_field, [
-									'attributes',
-									'custom_attributes',
-									'custom_fields'
-								] ) ) {
-									$sk = self::generate_key( 4, true );
+								$sk = self::generate_key( 4, true );
 
+								if ( $saved_field === 'attributes' ) {
+									if ( ( $saved_attributes = self::get_setting( 'attributes' ) ) && is_array( $saved_attributes ) && ! empty( $saved_attributes ) ) {
+										foreach ( $saved_attributes as $saved_attribute ) {
+											$sk_a = self::generate_key( 4, true );
+
+											$saved_fields6[ $sk_a ] = [
+												'type' => 'attribute',
+												'name' => 'pa_' . $saved_attribute
+											];
+										}
+									}
+								} elseif ( $saved_field === 'custom_attributes' ) {
+									if ( ( $custom_attributes = explode( ',', self::get_setting( 'custom_attributes' ) ) ) && is_array( $custom_attributes ) && ! empty( $custom_attributes ) ) {
+										foreach ( $custom_attributes as $custom_attribute ) {
+											if ( ! empty( $custom_attribute ) ) {
+												$sk_ca = self::generate_key( 4, true );
+
+												$saved_fields6[ $sk_ca ] = [
+													'type'  => 'custom_attribute',
+													'name'  => $custom_attribute,
+													'label' => $custom_attribute,
+												];
+											}
+										}
+									}
+								} elseif ( $saved_field === 'custom_fields' ) {
+									if ( ( $custom_fields = explode( ',', self::get_setting( 'custom_fields' ) ) ) && is_array( $custom_fields ) && ! empty( $custom_fields ) ) {
+										foreach ( $custom_fields as $custom_field ) {
+											if ( ! empty( $custom_field ) ) {
+												$custom_field_arr   = explode( '|', $custom_field );
+												$custom_field_name  = isset( $custom_field_arr[0] ) ? trim( $custom_field_arr[0] ) : '';
+												$custom_field_label = isset( $custom_field_arr[1] ) ? trim( $custom_field_arr[1] ) : $custom_field_name;
+
+												if ( ! empty( $custom_field_name ) ) {
+													$sk_cf = self::generate_key( 4, true );
+
+													$saved_fields6[ $sk_cf ] = [
+														'type'  => 'custom_field',
+														'name'  => $custom_field_name,
+														'label' => $custom_field_label,
+													];
+												}
+											}
+										}
+									}
+								} else {
 									$saved_fields6[ $sk ] = [
 										'type' => 'default',
 										'name' => $saved_field
