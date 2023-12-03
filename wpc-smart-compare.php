@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 6.1.4
+Version: 6.1.5
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -11,14 +11,13 @@ Domain Path: /languages/
 Requires at least: 4.0
 Tested up to: 6.3
 WC requires at least: 3.0
-WC tested up to: 8.0
+WC tested up to: 8.1
 */
-
-use Automattic\WooCommerce\Utilities\FeaturesUtil;
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '6.1.4' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '6.1.5' );
+! defined( 'WOOSC_LITE' ) && define( 'WOOSC_LITE', __FILE__ );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
 ! defined( 'WOOSC_DIR' ) && define( 'WOOSC_DIR', plugin_dir_path( __FILE__ ) );
@@ -30,6 +29,7 @@ defined( 'ABSPATH' ) || exit;
 
 include 'includes/dashboard/wpc-dashboard.php';
 include 'includes/kit/wpc-kit.php';
+include 'includes/hpos.php';
 
 if ( ! function_exists( 'woosc_init' ) ) {
 	add_action( 'plugins_loaded', 'woosc_init', 11 );
@@ -141,13 +141,6 @@ if ( ! function_exists( 'woosc_init' ) ) {
 
 					// WPC Smart Messages
 					add_filter( 'wpcsm_locations', [ $this, 'wpcsm_locations' ] );
-
-					// HPOS compatibility
-					add_action( 'before_woocommerce_init', function () {
-						if ( class_exists( '\Automattic\WooCommerce\Utilities\FeaturesUtil' ) ) {
-							FeaturesUtil::declare_compatibility( 'custom_order_tables', WOOSC_FILE );
-						}
-					} );
 				}
 
 				function query_vars( $vars ) {
@@ -2184,7 +2177,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 						}
 
 						if ( $attrs['type'] === 'link' ) {
-							$output = '<a href="' . esc_url( '?add-to-compare=' . $attrs['id'] ) . '" class="' . esc_attr( $class ) . '" data-id="' . esc_attr( $attrs['id'] ) . '" data-product_name="' . esc_attr( $product_name ) . '" data-product_image="' . esc_attr( $product_image ) . '">' . $text . '</a>';
+							$output = '<a href="' . esc_url( '?add-to-compare=' . $attrs['id'] ) . '" class="' . esc_attr( $class ) . '" data-id="' . esc_attr( $attrs['id'] ) . '" data-product_name="' . esc_attr( $product_name ) . '" data-product_image="' . esc_attr( $product_image ) . '" rel="' . esc_attr( apply_filters( 'woosc_button_rel', 'nofollow' ) ) . '">' . $text . '</a>';
 						} else {
 							$output = '<button class="' . esc_attr( $class ) . '" data-id="' . esc_attr( $attrs['id'] ) . '" data-product_name="' . esc_attr( $product_name ) . '" data-product_image="' . esc_attr( $product_image ) . '">' . $text . '</button>';
 						}
