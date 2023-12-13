@@ -18,8 +18,7 @@
     }
 
     $('.woosc-settings-fields').sortable({
-      handle: '.move',
-      update: function(event, ui) {
+      handle: '.move', update: function(event, ui) {
         woosc_save_settings();
       },
     });
@@ -80,8 +79,7 @@
     $('.woosc-share-content').addClass('woosc-loading');
 
     var data = {
-      action: 'woosc_share',
-      nonce: woosc_vars.nonce,
+      action: 'woosc_share', nonce: woosc_vars.nonce,
     };
 
     jQuery.post(woosc_vars.ajax_url, data, function(response) {
@@ -312,14 +310,13 @@
 
   // remove on page
   $(document).
-      on('click touch', '.woosc-page .woosc-remove',
-          function(e) {
-            e.preventDefault();
-            var product_id = $(this).attr('data-id');
+      on('click touch', '.woosc-page .woosc-remove', function(e) {
+        e.preventDefault();
+        var product_id = $(this).attr('data-id');
 
-            woosc_remove_product(product_id);
-            location.reload();
-          });
+        woosc_remove_product(product_id);
+        location.reload();
+      });
 
   // remove on sidebar
   $(document).on('click touch', '.woosc-sidebar-item-remove', function(e) {
@@ -344,33 +341,19 @@
 
   // close
   $(document).on('click touch', function(e) {
-    if ((
-        (woosc_vars.click_outside === 'yes') ||
-        ((woosc_vars.click_outside === 'yes_empty') &&
-            (parseInt($('.woosc-bar').attr('data-count')) === 0))
-    ) && (
-        $(e.target).closest('.wpc_compare_count').length === 0
-    ) && (
-        $(e.target).closest('.woosc-popup').length === 0
-    ) && (
-        $(e.target).closest('.woosc-btn').length === 0
-    ) && (
-        $(e.target).closest('.woosc-table').length === 0
-    ) && (
-        $(e.target).closest('.woosc-bar').length === 0
-    ) && (
-        $(e.target).closest('.woosc-menu-item a').length === 0
-    ) && (
-        $(e.target).closest('.woosc-menu a').length === 0
-    ) && (
-        $(e.target).closest('.woosc-sidebar-btn').length === 0
-    ) && (
-        (
-            woosc_vars.open_button === ''
-        ) || (
-            $(e.target).closest(woosc_vars.open_button).length === 0
-        )
-    )) {
+    if (((woosc_vars.click_outside === 'yes') ||
+            ((woosc_vars.click_outside === 'yes_empty') &&
+                (parseInt($('.woosc-bar').attr('data-count')) === 0))) &&
+        ($(e.target).closest('.wpc_compare_count').length === 0) &&
+        ($(e.target).closest('.woosc-popup').length === 0) &&
+        ($(e.target).closest('.woosc-btn').length === 0) &&
+        ($(e.target).closest('.woosc-table').length === 0) &&
+        ($(e.target).closest('.woosc-bar').length === 0) &&
+        ($(e.target).closest('.woosc-menu-item a').length === 0) &&
+        ($(e.target).closest('.woosc-menu a').length === 0) &&
+        ($(e.target).closest('.woosc-sidebar-btn').length === 0) &&
+        ((woosc_vars.open_button === '') ||
+            ($(e.target).closest(woosc_vars.open_button).length === 0))) {
       woosc_close();
     }
   });
@@ -490,9 +473,7 @@
   function woosc_set_cookie(cname, cvalue, exdays) {
     var d = new Date();
 
-    d.setTime(d.getTime() + (
-        exdays * 24 * 60 * 60 * 1000
-    ));
+    d.setTime(d.getTime() + (exdays * 24 * 60 * 60 * 1000));
 
     var expires = 'expires=' + d.toUTCString();
 
@@ -728,9 +709,7 @@
 
   function woosc_load_data(get_data) {
     var data = {
-      action: 'woosc_load_data',
-      get_data: get_data,
-      nonce: woosc_vars.nonce,
+      action: 'woosc_load_data', get_data: get_data, nonce: woosc_vars.nonce,
     };
 
     if (get_data === 'table') {
@@ -830,8 +809,7 @@
     $('.woosc-bar').addClass('woosc-bar-open');
 
     $('.woosc-bar-items').sortable({
-      handle: 'img',
-      update: function(event, ui) {
+      handle: 'img', update: function(event, ui) {
         woosc_save_products();
       },
     });
@@ -972,23 +950,25 @@
   }
 
   function woosc_hide_empty() {
-    $('.woosc_table > tbody > tr').each(function() {
-      var $tr = $(this);
-      var _td = 0;
-      var _empty = true;
+    if (woosc_vars.hide_empty_row === 'yes') {
+      $('.woosc_table > tbody > tr').each(function() {
+        var $tr = $(this);
+        var _td = 0;
+        var _empty = true;
 
-      $tr.children('td').each(function() {
-        if ((_td > 0) && ($(this).html().length > 0)) {
-          _empty = false;
-          return false;
+        $tr.children('td').each(function() {
+          if ((_td > 0) && ($(this).html().length > 0)) {
+            _empty = false;
+            return false;
+          }
+          _td++;
+        });
+
+        if (_empty) {
+          $tr.addClass('tr-empty').remove();
         }
-        _td++;
       });
-
-      if (_empty) {
-        $tr.addClass('tr-empty').remove();
-      }
-    });
+    }
   }
 
   function woosc_highlight_differences() {
@@ -1080,8 +1060,8 @@
   }
 
   function woosc_get_cookie_products() {
-    return woosc_vars.user_id !== '' ?
-        'woosc_products_' + woosc_vars.user_id :
-        'woosc_products';
+    return woosc_vars.user_id !== ''
+        ? 'woosc_products_' + woosc_vars.user_id
+        : 'woosc_products';
   }
 })(jQuery);

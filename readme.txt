@@ -3,8 +3,8 @@ Contributors: wpclever
 Donate link: https://wpclever.net
 Tags: woocommerce, woo, wpc, smart, compare, product-compare, smart-compare
 Requires at least: 4.0
-Tested up to: 6.3
-Stable tag: 6.1.5
+Tested up to: 6.4
+Stable tag: 6.1.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -94,6 +94,10 @@ Example:
 `echo do_shortcode('[woosc id="99"]');`
 
 == Changelog ==
+
+= 6.1.6 =
+* Added: Filter hook 'woosc_hide_empty_row'
+* Updated: Optimized the code
 
 = 6.1.5 =
 * Fixed: Minor CSS/JS issue for the backend

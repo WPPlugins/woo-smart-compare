@@ -145,11 +145,12 @@
 
 .woosc-popup .woosc-popup-inner .woosc-popup-content .woosc-popup-content-inner .woosc-search-result ul li .item-inner .item-image {
     width: 48px;
+    flex: 0 0 48px;
 }
 
 .woosc-popup .woosc-popup-inner .woosc-popup-content .woosc-popup-content-inner .woosc-search-result ul li .item-inner .item-image img {
-    width: 48px;
-    height: 48px;
+    width: 100%;
+    height: auto;
     margin: 0;
     border-radius: 2px;
     -moz-border-radius: 2px;

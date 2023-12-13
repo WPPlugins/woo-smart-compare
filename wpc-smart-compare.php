@@ -3,20 +3,20 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 6.1.5
+Version: 6.1.6
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
 Domain Path: /languages/
 Requires at least: 4.0
-Tested up to: 6.3
+Tested up to: 6.4
 WC requires at least: 3.0
-WC tested up to: 8.1
+WC tested up to: 8.3
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '6.1.5' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '6.1.6' );
 ! defined( 'WOOSC_LITE' ) && define( 'WOOSC_LITE', __FILE__ );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
@@ -283,13 +283,14 @@ if ( ! function_exists( 'woosc_init' ) ) {
 						'jquery',
 						'jquery-ui-sortable'
 					], WOOSC_VERSION, true );
-					wp_localize_script( 'woosc-frontend', 'woosc_vars', [
+					wp_localize_script( 'woosc-frontend', 'woosc_vars', apply_filters( 'woosc_vars', [
 							'ajax_url'           => admin_url( 'admin-ajax.php' ),
 							'nonce'              => wp_create_nonce( 'woosc-security' ),
 							'hash'               => self::get_setting( 'hash', '6' ),
 							'user_id'            => self::get_user_key(),
 							'page_url'           => self::get_page_url(),
 							'open_button'        => esc_attr( self::get_setting( 'open_button', '' ) ),
+							'hide_empty_row'     => apply_filters( 'woosc_hide_empty_row', 'yes' ),
 							'open_button_action' => self::get_setting( 'open_button_action', 'open_popup' ),
 							'menu_action'        => self::get_setting( 'menu_action', 'open_popup' ),
 							'button_action'      => self::get_setting( 'button_action', 'show_table' ),
@@ -315,7 +316,7 @@ if ( ! function_exists( 'woosc_init' ) ) {
 							'button_text_added'  => apply_filters( 'woosc_button_text_added', self::localization( 'button_added', esc_html__( 'Compare', 'woo-smart-compare' ) ) ),
 							'button_normal_icon' => apply_filters( 'woosc_button_normal_icon', self::get_setting( 'button_normal_icon', 'woosc-icon-1' ) ),
 							'button_added_icon'  => apply_filters( 'woosc_button_added_icon', self::get_setting( 'button_added_icon', 'woosc-icon-74' ) ),
-						]
+						] )
 					);
 				}
 
@@ -1985,7 +1986,9 @@ if ( ! function_exists( 'woosc_init' ) ) {
 				}
 
 				function ajax_search() {
-					check_ajax_referer( 'woosc-security', 'nonce' );
+					if ( ! apply_filters( 'woosc_disable_security_check', false, 'search' ) ) {
+						check_ajax_referer( 'woosc-security', 'nonce' );
+					}
 
 					$keyword        = sanitize_text_field( $_POST['keyword'] );
 					$cats           = self::get_setting( 'search_cats', [] );
@@ -2056,7 +2059,9 @@ if ( ! function_exists( 'woosc_init' ) ) {
 				}
 
 				function ajax_share() {
-					check_ajax_referer( 'woosc-security', 'nonce' );
+					if ( ! apply_filters( 'woosc_disable_security_check', false, 'share' ) ) {
+						check_ajax_referer( 'woosc-security', 'nonce' );
+					}
 
 					$products = self::get_products( 'string' );
 
@@ -2095,7 +2100,9 @@ if ( ! function_exists( 'woosc_init' ) ) {
 				}
 
 				function ajax_load_data() {
-					check_ajax_referer( 'woosc-security', 'nonce' );
+					if ( ! apply_filters( 'woosc_disable_security_check', false, 'load_data' ) ) {
+						check_ajax_referer( 'woosc-security', 'nonce' );
+					}
 
 					$data = [];
 
