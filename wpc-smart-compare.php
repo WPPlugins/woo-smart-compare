@@ -3,7 +3,7 @@
 Plugin Name: WPC Smart Compare for WooCommerce
 Plugin URI: https://wpclever.net/
 Description: Smart products compare for WooCommerce.
-Version: 6.1.6
+Version: 6.1.7
 Author: WPClever
 Author URI: https://wpclever.net
 Text Domain: woo-smart-compare
@@ -11,12 +11,12 @@ Domain Path: /languages/
 Requires at least: 4.0
 Tested up to: 6.4
 WC requires at least: 3.0
-WC tested up to: 8.3
+WC tested up to: 8.4
 */
 
 defined( 'ABSPATH' ) || exit;
 
-! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '6.1.6' );
+! defined( 'WOOSC_VERSION' ) && define( 'WOOSC_VERSION', '6.1.7' );
 ! defined( 'WOOSC_LITE' ) && define( 'WOOSC_LITE', __FILE__ );
 ! defined( 'WOOSC_FILE' ) && define( 'WOOSC_FILE', __FILE__ );
 ! defined( 'WOOSC_URI' ) && define( 'WOOSC_URI', plugin_dir_url( __FILE__ ) );
@@ -425,38 +425,39 @@ if ( ! function_exists( 'woosc_init' ) ) {
                         </div>
                         <div class="wpclever_settings_page_content">
 							<?php if ( $active_tab === 'settings' ) {
-								$adding               = self::get_setting( 'adding', 'prepend' );
-								$hide_checkout        = self::get_setting( 'hide_checkout', 'yes' );
-								$hide_empty           = self::get_setting( 'hide_empty', 'no' );
-								$button_type          = self::get_setting( 'button_type', 'button' );
-								$button_icon          = self::get_setting( 'button_icon', 'no' );
-								$button_normal_icon   = self::get_setting( 'button_normal_icon', 'woosc-icon-1' );
-								$button_added_icon    = self::get_setting( 'button_added_icon', 'woosc-icon-74' );
-								$button_action        = self::get_setting( 'button_action', 'show_table' );
-								$message_position     = self::get_setting( 'message_position', 'right-top' );
-								$click_again          = self::get_setting( 'click_again', 'no' );
-								$sidebar_position     = self::get_setting( 'sidebar_position', 'right' );
-								$link                 = self::get_setting( 'link', 'yes' );
-								$table_settings       = self::get_setting( 'table_settings', 'yes' );
-								$remove               = self::get_setting( 'remove', 'yes' );
-								$freeze_column        = self::get_setting( 'freeze_column', 'yes' );
-								$freeze_row           = self::get_setting( 'freeze_row', 'yes' );
-								$perfect_scrollbar    = self::get_setting( 'perfect_scrollbar', 'yes' );
-								$close_button         = self::get_setting( 'close_button', 'yes' );
-								$bar_bubble           = self::get_setting( 'bar_bubble', 'no' );
-								$bar_print            = self::get_setting( 'bar_print', 'yes' );
-								$bar_share            = self::get_setting( 'bar_share', 'yes' );
-								$bar_add              = self::get_setting( 'bar_add', 'yes' );
-								$bar_remove           = self::get_setting( 'bar_remove', 'no' );
-								$bar_pos              = self::get_setting( 'bar_pos', 'bottom' );
-								$bar_align            = self::get_setting( 'bar_align', 'right' );
-								$click_outside        = self::get_setting( 'click_outside', 'yes' );
-								$quick_table_enable   = self::get_setting( 'quick_table_enable', 'no' );
-								$quick_table_position = self::get_setting( 'quick_table_position', 'above_related' );
-								$quick_table_label    = self::get_setting( 'quick_table_label', 'no' );
-								$page_myaccount       = self::get_setting( 'page_myaccount', 'yes' );
-								$menu_action          = self::get_setting( 'menu_action', 'open_popup' );
-								$open_button_action   = self::get_setting( 'open_button_action', 'open_popup' );
+								$disable_unauthenticated = self::get_setting( 'disable_unauthenticated', 'no' );
+								$adding                  = self::get_setting( 'adding', 'prepend' );
+								$hide_checkout           = self::get_setting( 'hide_checkout', 'yes' );
+								$hide_empty              = self::get_setting( 'hide_empty', 'no' );
+								$button_type             = self::get_setting( 'button_type', 'button' );
+								$button_icon             = self::get_setting( 'button_icon', 'no' );
+								$button_normal_icon      = self::get_setting( 'button_normal_icon', 'woosc-icon-1' );
+								$button_added_icon       = self::get_setting( 'button_added_icon', 'woosc-icon-74' );
+								$button_action           = self::get_setting( 'button_action', 'show_table' );
+								$message_position        = self::get_setting( 'message_position', 'right-top' );
+								$click_again             = self::get_setting( 'click_again', 'no' );
+								$sidebar_position        = self::get_setting( 'sidebar_position', 'right' );
+								$link                    = self::get_setting( 'link', 'yes' );
+								$table_settings          = self::get_setting( 'table_settings', 'yes' );
+								$remove                  = self::get_setting( 'remove', 'yes' );
+								$freeze_column           = self::get_setting( 'freeze_column', 'yes' );
+								$freeze_row              = self::get_setting( 'freeze_row', 'yes' );
+								$perfect_scrollbar       = self::get_setting( 'perfect_scrollbar', 'yes' );
+								$close_button            = self::get_setting( 'close_button', 'yes' );
+								$bar_bubble              = self::get_setting( 'bar_bubble', 'no' );
+								$bar_print               = self::get_setting( 'bar_print', 'yes' );
+								$bar_share               = self::get_setting( 'bar_share', 'yes' );
+								$bar_add                 = self::get_setting( 'bar_add', 'yes' );
+								$bar_remove              = self::get_setting( 'bar_remove', 'no' );
+								$bar_pos                 = self::get_setting( 'bar_pos', 'bottom' );
+								$bar_align               = self::get_setting( 'bar_align', 'right' );
+								$click_outside           = self::get_setting( 'click_outside', 'yes' );
+								$quick_table_enable      = self::get_setting( 'quick_table_enable', 'no' );
+								$quick_table_position    = self::get_setting( 'quick_table_position', 'above_related' );
+								$quick_table_label       = self::get_setting( 'quick_table_label', 'no' );
+								$page_myaccount          = self::get_setting( 'page_myaccount', 'yes' );
+								$menu_action             = self::get_setting( 'menu_action', 'open_popup' );
+								$open_button_action      = self::get_setting( 'open_button_action', 'open_popup' );
 								?>
                                 <form method="post" action="options.php">
                                     <input type="hidden" name="woosc_settings[hash]" value="<?php echo esc_attr( self::generate_key( 4, true ) ); ?>"/>
@@ -465,6 +466,15 @@ if ( ! function_exists( 'woosc_init' ) ) {
                                             <th colspan="2">
 												<?php esc_html_e( 'General', 'woo-smart-compare' ); ?>
                                             </th>
+                                        </tr>
+                                        <tr>
+                                            <th scope="row"><?php esc_html_e( 'Disable for unauthenticated users', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <select name="woosc_settings[disable_unauthenticated]">
+                                                    <option value="yes" <?php selected( $disable_unauthenticated, 'yes' ); ?>><?php esc_html_e( 'Yes', 'woo-smart-compare' ); ?></option>
+                                                    <option value="no" <?php selected( $disable_unauthenticated, 'no' ); ?>><?php esc_html_e( 'No', 'woo-smart-compare' ); ?></option>
+                                                </select>
+                                            </td>
                                         </tr>
                                         <tr>
                                             <th><?php esc_html_e( 'Product adding', 'woo-smart-compare' ); ?></th>
@@ -1272,6 +1282,12 @@ if ( ! function_exists( 'woosc_init' ) ) {
                                             </td>
                                         </tr>
                                         <tr>
+                                            <th><?php esc_html_e( 'Need to login', 'woo-smart-compare' ); ?></th>
+                                            <td>
+                                                <input type="text" class="regular-text" name="woosc_localization[login]" value="<?php echo esc_attr( self::localization( 'login' ) ); ?>" placeholder="<?php esc_attr_e( 'Please log in to use the product comparison!', 'woo-smart-compare' ); ?>"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
                                             <th><?php esc_html_e( 'Limit notice', 'woo-smart-compare' ); ?></th>
                                             <td>
                                                 <input type="text" class="regular-text" name="woosc_localization[limit]" value="<?php echo esc_attr( self::localization( 'limit' ) ); ?>" placeholder="<?php esc_attr_e( 'You can add a maximum of {limit} products to the comparison table.', 'woo-smart-compare' ); ?>"/>
@@ -1681,6 +1697,12 @@ if ( ! function_exists( 'woosc_init' ) ) {
 					$table         = '';
 					$products_data = [];
 					$is_share      = false;
+
+					if ( $ajax && ( self::get_setting( 'disable_unauthenticated', 'no' ) === 'yes' ) && ! is_user_logged_in() ) {
+						$table = '<div class="woosc-unauthenticated">' . self::localization( 'login', esc_html__( 'Please log in to use the product comparison!', 'woo-smart-compare' ) ) . '</div>';
+
+						return apply_filters( 'woosc_get_table_unauthenticated', $table );
+					}
 
 					if ( is_null( $products ) ) {
 						if ( get_query_var( 'woosc_id' ) ) {
@@ -2219,6 +2241,10 @@ if ( ! function_exists( 'woosc_init' ) ) {
 
 					if ( self::get_setting( 'hide_empty', 'no' ) === 'yes' ) {
 						$class .= ' woosc-hide-empty';
+					}
+
+					if ( ( self::get_setting( 'disable_unauthenticated', 'no' ) === 'yes' ) && ! is_user_logged_in() ) {
+						$class .= ' woosc-need-login';
 					}
 
 					$bar_bg_color_default  = apply_filters( 'woosc_bar_bg_color_default', '#292a30' );
