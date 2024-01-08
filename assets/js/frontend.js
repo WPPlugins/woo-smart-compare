@@ -91,7 +91,16 @@
   $(document).
       on('click touch', '#woosc_copy_url, #woosc_copy_btn', function(e) {
         e.preventDefault();
-        woosc_copy_to_clipboard('#woosc_copy_url');
+        let $link = $('#woosc_copy_url');
+        let link = $link.val();
+
+        navigator.clipboard.writeText(link).then(function() {
+          alert(woosc_vars.copied_text.replace('%s', link));
+        }, function() {
+          alert('Failure to copy!');
+        });
+
+        $link.select();
       });
 
   // search
@@ -1019,44 +1028,6 @@
     } else {
       $('.woosc_table tr').removeClass('tr-similar');
     }
-  }
-
-  function woosc_copy_to_clipboard(el) {
-    // resolve the element
-    el = (typeof el === 'string') ? document.querySelector(el) : el;
-
-    // handle iOS as a special case
-    if (navigator.userAgent.match(/ipad|ipod|iphone/i)) {
-      // save current contentEditable/readOnly status
-      var editable = el.contentEditable;
-      var readOnly = el.readOnly;
-
-      // convert to editable with readonly to stop iOS keyboard opening
-      el.contentEditable = true;
-      el.readOnly = true;
-
-      // create a selectable range
-      var range = document.createRange();
-      range.selectNodeContents(el);
-
-      // select the range
-      var selection = window.getSelection();
-      selection.removeAllRanges();
-      selection.addRange(range);
-      el.setSelectionRange(0, 999999);
-
-      // restore contentEditable/readOnly to original state
-      el.contentEditable = editable;
-      el.readOnly = readOnly;
-    } else {
-      el.select();
-    }
-
-    // execute copy command
-    document.execCommand('copy');
-
-    // alert
-    alert(woosc_vars.copied_text.replace('%s', el.value));
   }
 
   function woosc_get_cookie_products() {
