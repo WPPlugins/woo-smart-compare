@@ -1,11 +1,9 @@
 === WPC Smart Compare for WooCommerce ===
 Contributors: wpclever
 Donate link: https://wpclever.net
-Tags: woocommerce, wpc, compare, comparison
-Requires at least: 4.0
-Tested up to: 6.5
-Version: 6.2.6
-Stable tag: 6.2.6
+Tags: woocommerce, wpc, compare, comparison, quick compare
+Tested up to: 7.2
+Stable tag: 6.7.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,6 +34,7 @@ Curious about how WPC Smart Compare works? Visit our [live demo 01](https://demo
 - Using custom shortcodes to add buttons to specific pages
 - Unlimited choice of bar background color and button color
 - Hide/show fields for a clearer view in comparison table
+- Smart filter by a selected taxonomy (category, color, size, etc.)
 - WPML compatible for building multilingual sites
 - Compare button advanced settings: type, text, visibility, categories, product removal
 - Comparison table advanced settings: fields, attributes, sticky column & row
@@ -85,6 +84,109 @@ Example:
 `echo do_shortcode('[woosc id="99"]');`
 
 == Changelog ==
+
+= 6.7.2 =
+* Fixed: Security issues (XSS, access control & product visibility checks)
+* Added: Filter hook 'woosc_custom_field_shortcode'
+* Added: Rate limit for generating share links
+* Updated: Optimized the code
+
+= 6.7.1 =
+* Fixed: Minor CSS/JS issue in the backend
+
+= 6.7.0 =
+* Updated: New UI for the Settings page
+
+= 6.6.1 =
+* Fixed: Security issue reported by Artus KG
+
+= 6.6.0 =
+* Fixed: Minor CSS/JS issue in the backend
+
+= 6.5.9 =
+* Updated: Optimized the code
+* Updated: Compatible with WP 7.0 & Woo 10.9
+
+= 6.5.8 =
+* Updated: Optimized the code
+* Updated: Compatible with WP 7.0 & Woo 10.8
+
+= 6.5.7 =
+* Fixed: Minor CSS/JS issue in the backend
+* Updated: Compatible with WP 6.9 & Woo 10.7
+
+= 6.5.6 =
+* Fixed: Notification when reaching the limit of products
+
+= 6.5.5 =
+* Fixed: Minor CSS/JS issue in the backend
+* Updated: Compatible with WP 6.9 & Woo 10.6
+
+= 6.5.4 =
+* Updated: Compatible with WP 6.9 & Woo 10.4
+
+= 6.5.3 =
+* Updated: Optimized the code
+
+= 6.5.2 =
+* Added: Import/export settings
+* Updated: Compatible with WP 6.8 & Woo 10.3
+
+= 6.5.1 =
+* Fixed: Doesn't work with variations
+* Updated: Compatible with WP 6.8 & Woo 10.2
+
+= 6.5.0 =
+* Fixed: Minor CSS/JS issue
+* Added: Hide comparison bar when closed
+
+= 6.4.9 =
+* Added: Filter hook 'woosc_quick_table_limit'
+
+= 6.4.8 =
+* Fixed: Security issue on the button
+* Updated: Compatible with WP 6.8 & Woo 10.0
+
+= 6.4.7 =
+* Fixed: Security issue on the button shortcode
+
+= 6.4.6 =
+* Fixed: Minor CSS/JS issue in the backend
+* Updated: Compatible with WP 6.8 & Woo 9.9
+
+= 6.4.5 =
+* Updated: Optimized the code
+* Updated: Compatible with WP 6.8 & Woo 9.8
+
+= 6.4.4 =
+* Fixed: Compatible with ACF fields
+
+= 6.4.3 =
+* Updated: Optimized the code
+* Updated: Compatible with WP 6.7 & Woo 9.5
+
+= 6.4.2 =
+* Updated: Compatible with WP 6.7 & Woo 9.4
+
+= 6.4.1 =
+* Fixed: Minor CSS/JS issues
+
+= 6.4.0 =
+* Added: Smart filter by a selected taxonomy (category, color, size, etc.)
+
+= 6.3.0 =
+* Fixed: Show private products for logged-in users
+* Added: Filter hook 'woosc_product_visible'
+
+= 6.2.9 =
+* Updated: Optimized the code
+* Updated: Compatible with WP 6.6 & Woo 9.3
+
+= 6.2.8 =
+* Updated: Use WC_AJAX for frontend
+
+= 6.2.7 =
+* Added: Option to reload the count
 
 = 6.2.6 =
 * Fixed: Minor CSS/JS issue in the backend
